@@ -25,6 +25,7 @@ from utils.forecasting_motion import (
     compute_forecasting_normalizer,
     load_forecasting_normalizer,
 )
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -354,7 +355,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     args.grad_accum_steps = max(1, int(args.grad_accum_steps))
     run_training(args)
 

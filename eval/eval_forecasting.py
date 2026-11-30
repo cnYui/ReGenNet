@@ -25,6 +25,7 @@ from utils.forecasting_motion import (
     load_forecasting_normalizer,
     restore_active_motion,
 )
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
 EXPECTED_LENGTHS = {
@@ -177,7 +178,7 @@ def _default_save_dir(mode):
         "checkpoint": "save/forecasting/interhuman/checkpoint_eval",
         "aggregate": "results/forecasting/interhuman/aggregate",
     }
-    return defaults[mode]
+    return str(resolve_legacy(defaults[mode]))
 
 
 def _repeat_last_observation(obs, pred_len):
@@ -849,7 +850,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     if args.save_dir is None:
         args.save_dir = _default_save_dir(args.mode)
 

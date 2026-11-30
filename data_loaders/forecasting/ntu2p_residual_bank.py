@@ -13,6 +13,7 @@ from collections import OrderedDict
 import torch
 
 from utils.ntu2p_residual_codec import STD_FLOOR_FRAC
+from utils.paths import resolve_legacy
 
 
 BANK_FORMAT_VERSION = 1
@@ -193,7 +194,7 @@ class NTU2PResidualBank(object):
 
     @classmethod
     def load(cls, path, device="cpu"):
-        payload = torch.load(path, map_location="cpu")
+        payload = torch.load(str(resolve_legacy(path)), map_location="cpu")
         return cls(payload["fields"], payload["stats"], payload["config"], payload["sample_ids"], device=device)
 
     def save(self, path):

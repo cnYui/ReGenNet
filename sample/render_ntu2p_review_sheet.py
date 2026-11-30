@@ -42,6 +42,7 @@ from utils.ntu2p_naturalness import (
     smooth_time,
     to_scene_coords,
 )
+from utils.paths import resolve_legacy_args
 
 try:
     from eval.analyze_ntu2p_naturalness import NTU2P_ACTION_NAMES
@@ -357,4 +358,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    main(build_arg_parser().parse_args())
+    main(resolve_legacy_args(build_arg_parser().parse_args()))

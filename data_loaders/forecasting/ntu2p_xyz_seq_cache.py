@@ -23,11 +23,12 @@ from data_loaders.forecasting.ntu_2p_diffusion import (
     DEFAULT_PRED_LEN,
     load_ntu_2p_diffusion_manifest,
 )
+from utils.paths import resolve_legacy
 
 
 CACHE_FORMAT_VERSION = 1
 CACHE_REPRESENTATION = "two_person_rot6d_fk_xyz_full_sequence"
-DEFAULT_CACHE_DIR = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache"
+DEFAULT_CACHE_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache"))
 # 增广用独立随机流，保证开关增广时序列与起点的抽样顺序不变（可配对比较）。
 AUGMENT_SEED_OFFSET = 7919
 
@@ -84,7 +85,7 @@ class NTU2PXYZSeqCache(object):
 
     @classmethod
     def load(cls, cache_dir, split, manifest_path=None, device="cpu"):
-        payload = torch.load(cache_file_path(cache_dir, split), map_location="cpu")
+        payload = torch.load(cache_file_path(str(resolve_legacy(cache_dir)), split), map_location="cpu")
         if str(payload["config"]["split"]) != split:
             raise ValueError("缓存文件 split={} 与请求 {} 不一致".format(payload["config"]["split"], split))
         if manifest_path is not None:

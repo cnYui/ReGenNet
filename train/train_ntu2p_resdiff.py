@@ -39,6 +39,7 @@ from utils.ntu2p_canonical import estimate_up
 from utils.ntu2p_kinematic_projection import SkeletonProjector, foot_skate_loss
 from utils.ntu2p_naturalness import BODY_PARTS
 from utils.ntu2p_residual_codec import OBS_LEN, PRED_LEN, ResidualCodec, codec_frames
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 WINDOW_LEN = OBS_LEN + PRED_LEN
@@ -142,6 +143,7 @@ def run(args):
     fixseed(args.seed)
     device = _device(args)
     args.device = str(device)
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     bank = NTU2PResidualBank.load(args.bank, device=device)
     sampler = bank.make_sampler(args.batch_size, args.seed)
@@ -306,4 +308,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

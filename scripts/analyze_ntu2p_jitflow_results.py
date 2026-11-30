@@ -12,6 +12,7 @@ from pathlib import Path
 import torch
 
 from scripts.analyze_ntu2p_graphdiff_results import paired_subject_bootstrap, plot_contacts
+from utils.paths import LegacyPath, resolve_legacy_args
 
 
 def _arrays_path(directory, candidate, readout):
@@ -49,11 +50,11 @@ def main():
     parser.add_argument("--methods", nargs="+", required=True, help="首个方法必须命名为 FD2（bootstrap 参照）")
     parser.add_argument("--bootstrap_replicates", type=int, default=3000)
     parser.add_argument("--seed", type=int, default=0)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     output = Path(opts.output_dir)
     if output.exists():
         raise ValueError("输出目录已存在，须使用新目录保留历史")
-    data = load(Path(opts.results_dir), opts.methods)
+    data = load(LegacyPath(opts.results_dir), opts.methods)  # 旧结果目录里的数组分散到各 run 的 eval/，逐个文件解析
     if next(iter(data["methods"])) != "FD2":
         raise ValueError("首个方法必须是 FD2 参照")
     output.mkdir(parents=True)

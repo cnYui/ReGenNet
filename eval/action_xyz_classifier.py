@@ -17,6 +17,7 @@ from data_loaders.forecasting import NTULabelXYZCacheDataset, ntu_label_xyz_cach
 from data_loaders.forecasting.ntu_label import HANDSHAKING_LABEL, NUM_ACTIONS
 from utils.fixseed import fixseed
 from utils.ntu_smplx_2p_xyz import NTU_NUM_PERSONS, NTU_SMPLX_BODY_JOINTS, XYZ_COORD_DIM, check_ntu_xyz
+from utils.paths import resolve_legacy_args
 
 
 MODEL_TYPE = "temporal_cnn_xyz_action_classifier"
@@ -598,7 +599,7 @@ def build_arg_parser():
 
 
 def main():
-    run_classifier_training(build_arg_parser().parse_args())
+    run_classifier_training(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

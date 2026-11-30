@@ -26,8 +26,10 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from eval.eval_ntu2p_v2 import DEFAULT_BASELINE
 from model.forecasting_ntu2p_resdiff import DEFAULT_NFE
 from utils.ntu2p_probabilistic_metrics import SSR_PARTS, envelope_at
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
 
+# 旧目录下的 run、折、残差库与评价迁到了 runs/、data/、experiments/ 多处：根目录保留旧写法，拼出完整路径后再解析
 SAVE_ROOT = "save/forecasting/ntu120_label"
 RESULTS_ROOT = "results/forecasting/ntu120_label/ntu2p_trackb"
 # 第 2 批采纳手指损失去重 FD2 后的主线（docs/ai/context/20260926-165932-ntu2p-finger-dedup-result.md）；FD2 只改训练损失的关节子集，
@@ -39,10 +41,10 @@ PROTOCOLS = OrderedDict(
             "subjval",
             OrderedDict(
                 [
-                    ("manifest", "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"),
-                    ("cache_dir", "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"),
+                    ("manifest", str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))),
+                    ("cache_dir", str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))),
                     ("deploy", SAVE_ROOT + "/ntu2p_v2subj_" + MAIN_CONFIG + "_s{seed}_10000/ema/model000010000.pt"),
-                    ("baseline", SAVE_ROOT + "/ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt"),
+                    ("baseline", legacy_join(SAVE_ROOT, "ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt")),
                     ("a0", SAVE_ROOT + "/ntu2p_v2subj_A0_s{seed}_10000/ema/model000010000.pt"),
                     ("split", "val"),
                 ]
@@ -52,7 +54,7 @@ PROTOCOLS = OrderedDict(
             "original",
             OrderedDict(
                 [
-                    ("manifest", "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"),
+                    ("manifest", str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))),
                     ("cache_dir", DEFAULT_CACHE_DIR),
                     ("deploy", SAVE_ROOT + "/ntu2p_v2_" + MAIN_CONFIG + "_s{seed}_10000/ema/model000010000.pt"),
                     ("baseline", DEFAULT_BASELINE),
@@ -111,8 +113,11 @@ class Paths(object):
     def __init__(self, opts):
         self.opts = opts
         self.protocol = PROTOCOLS[opts.protocol]
-        self.dir = os.path.join(opts.results_root, opts.protocol)
-        self.folds = os.path.join(self.dir, "folds")
+        self._dir = os.path.join(opts.results_root, opts.protocol)
+        self.folds = legacy_join(self._dir, "folds")
+
+    def at(self, *parts):
+        return legacy_join(self._dir, *parts)
 
     def fold_manifest(self, fold):
         return os.path.join(self.folds, "manifest_fold{}.json".format(fold))
@@ -125,45 +130,45 @@ class Paths(object):
 
     def fold_model(self, fold):
         steps = int(self.opts.fold_steps)
-        return os.path.join(self.opts.save_root, "{}_{}_s0_{}".format(self.fold_prefix(fold), MAIN_CONFIG, steps), "ema", "model{:09d}.pt".format(steps))
+        return legacy_join(self.opts.save_root, "{}_{}_s0_{}".format(self.fold_prefix(fold), MAIN_CONFIG, steps), "ema", "model{:09d}.pt".format(steps))
 
     def bank(self, arm="main"):
-        return os.path.join(self.dir, "insample_bank_s0.pt" if arm == "insample" else "oof_bank.pt")
+        return self.at("insample_bank_s0.pt" if arm == "insample" else "oof_bank.pt")
 
     def generator_dir(self, arm, seed):
-        return os.path.join(self.opts.save_root, "ntu2p_trackb_{}_{}_s{}_{}".format(self.opts.protocol, arm, seed, int(self.opts.gen_steps)))
+        return legacy_join(self.opts.save_root, "ntu2p_trackb_{}_{}_s{}_{}".format(self.opts.protocol, arm, seed, int(self.opts.gen_steps)))
 
     def generator(self, arm, seed):
         return os.path.join(self.generator_dir(arm, seed), "ema", "model{:09d}.pt".format(int(self.opts.gen_steps)))
 
     def deploy(self, seed):
-        return self.protocol["deploy"].format(seed=seed)
+        return legacy_join(self.protocol["deploy"].format(seed=seed))
 
     def a0(self, seed):
-        return self.protocol["a0"].format(seed=seed)
+        return legacy_join(self.protocol["a0"].format(seed=seed))
 
     def eval_json(self, arm, seed, split, nfe):
-        return os.path.join(self.dir, "eval_{}_s{}_{}_nfe{}.json".format(arm, seed, split, nfe))
+        return self.at("eval_{}_s{}_{}_nfe{}.json".format(arm, seed, split, nfe))
 
     def diag(self, step):
-        return os.path.join(self.dir, "diag_main_s0_step{:09d}.json".format(int(step)))
+        return self.at("diag_main_s0_step{:09d}.json".format(int(step)))
 
     def repro(self, tag):
-        return os.path.join(self.dir, "repro{}_{}.json".format(REPRO_WINDOWS, tag))
+        return self.at("repro{}_{}.json".format(REPRO_WINDOWS, tag))
 
     @property
     def review_cases(self):
-        return os.path.join(self.dir, "review_cases.json")
+        return self.at("review_cases.json")
 
     def review_dir(self, arm):
-        return os.path.join(self.dir, "review_{}".format(arm))
+        return self.at("review_{}".format(arm))
 
     @property
     def verdict(self):
-        return os.path.join(self.dir, "review_verdict.json")
+        return self.at("review_verdict.json")
 
     def summary(self, protocol=None):
-        return os.path.join(self.opts.results_root, protocol or self.opts.protocol, "summary.json")
+        return legacy_join(self.opts.results_root, protocol or self.opts.protocol, "summary.json")
 
 
 # ---------------------------------------------------------------- 运行与安全检查
@@ -252,7 +257,7 @@ def _write(path, value):
 
 
 def subjval_decision(opts):
-    path = os.path.join(opts.results_root, "subjval", "summary.json")
+    path = legacy_join(opts.results_root, "subjval", "summary.json")
     if not os.path.exists(path):
         return None, "subjval 的 summary.json 不存在：{}".format(path)
     summary = _load(path)
@@ -305,7 +310,7 @@ def resolve_arms(opts, stage):
         # in-sample 是诊断臂，从不审查；--stage all --arms main insample 时审查 main。
         arms = [arm for arm in (explicit or []) if arm != "insample"]
         if not arms:
-            path = os.path.join(opts.results_root, opts.protocol, "summary.json")
+            path = legacy_join(opts.results_root, opts.protocol, "summary.json")
             arms = [_load(path).get("decision_arm", "main")] if os.path.exists(path) else ["main"]
         return arms
     return explicit or ["main"]
@@ -346,7 +351,7 @@ def stage_folds(opts, paths):
     command = [sys.executable, "scripts/build_ntu2p_crossfit_folds.py", "--source_manifest", paths.protocol["manifest"],
                "--source_cache_dir", paths.protocol["cache_dir"], "--output_dir", paths.folds, "--num_folds", str(NUM_FOLDS),
                "--protocol_tag", opts.protocol]
-    run_command(command, os.path.join(paths.dir, "logs", "folds.log"), opts)
+    run_command(command, paths.at("logs", "folds.log"), opts)
 
 
 def stage_fold_models(opts, paths):
@@ -357,7 +362,7 @@ def stage_fold_models(opts, paths):
                    "--cache_dir", paths.fold_cache(fold), "--baseline_checkpoint", paths.protocol["baseline"],
                    "--run_prefix", paths.fold_prefix(fold), "--summary_dir", os.path.join(paths.folds, "summary_fold{}".format(fold)),
                    "--device", opts.device]
-        jobs.append((command, os.path.join(paths.dir, "logs", "fold_model{}.log".format(fold))))
+        jobs.append((command, paths.at("logs", "fold_model{}.log".format(fold))))
     run_parallel(jobs, opts, NUM_FOLDS)
 
 
@@ -368,7 +373,7 @@ def stage_bank(opts, paths):
                    "--parent_cache_dir", paths.protocol["cache_dir"], "--folds_dir", paths.folds,
                    "--fold_checkpoints"] + [paths.fold_model(f) for f in range(NUM_FOLDS)] + [
                    "--output", paths.bank("main"), "--protocol", opts.protocol, "--device", opts.device]
-        jobs.append((command, os.path.join(paths.dir, "logs", "oof_bank.log")))
+        jobs.append((command, paths.at("logs", "oof_bank.log")))
     if "insample" in opts.arms:
         if opts.protocol != "subjval":
             raise ValueError("in-sample 对照只在 subjval 上跑")
@@ -377,7 +382,7 @@ def stage_bank(opts, paths):
                        "--parent_cache_dir", paths.protocol["cache_dir"], "--folds_dir", paths.folds,
                        "--insample_checkpoint", paths.deploy(0), "--output", paths.bank("insample"), "--protocol", opts.protocol,
                        "--device", opts.device]
-            jobs.append((command, os.path.join(paths.dir, "logs", "insample_bank.log")))
+            jobs.append((command, paths.at("logs", "insample_bank.log")))
     for command, log in jobs:
         run_command(command, log, opts)
 
@@ -400,7 +405,7 @@ def stage_train(opts, paths):
                        "--device", opts.device] + ARM_TRAIN_ARGS[arm]
             if arm in ("foot", "inter"):
                 command += ["--parent_cache_dir", paths.protocol["cache_dir"]]
-            jobs.append((command, os.path.join(paths.dir, "logs", "train_{}_s{}.log".format(arm, seed))))
+            jobs.append((command, paths.at("logs", "train_{}_s{}.log".format(arm, seed))))
     run_parallel(jobs, opts, max(1, len(jobs)))
 
 
@@ -453,7 +458,7 @@ def stage_eval(opts, paths):
                     _say("拒绝 --test：test 结果已存在（只评估一次）：{}".format(output))
                     sys.exit(2)
                 command = _eval_command(opts, paths, arm, seed, "test", output, settings=settings, nfe=nfe, extra=["--nfe_scan", ""])
-                jobs.append((command, os.path.join(paths.dir, "logs", "eval_test_{}_s{}.log".format(arm, seed))))
+                jobs.append((command, paths.at("logs", "eval_test_{}_s{}.log".format(arm, seed))))
         run_parallel(jobs, opts, opts.eval_workers)
         return
     if opts.test:
@@ -473,7 +478,7 @@ def stage_eval(opts, paths):
             if arm == "main" and seed == 0:
                 extra += ["--write_review_cases", paths.review_cases]
             command = _eval_command(opts, paths, arm, seed, "val", output, extra=extra)
-            jobs.append((command, os.path.join(paths.dir, "logs", "eval_{}_s{}_nfe{}.log".format(arm, seed, opts.nfe))))
+            jobs.append((command, paths.at("logs", "eval_{}_s{}_nfe{}.log".format(arm, seed, opts.nfe))))
     run_parallel(jobs, opts, opts.eval_workers)
     if "main" in opts.arms:
         # 结构自检的复跑：seed 0 前 16 窗跑两次，样本摘要须逐位相同。
@@ -483,7 +488,7 @@ def stage_eval(opts, paths):
                 continue
             command = _eval_command(opts, paths, "main", 0, "val", output, extra=["--max_samples", str(REPRO_WINDOWS), "--nfe_scan", "",
                                                                                  "--skip_naturalness", "--settings", "F:1.0,R:1.0"])
-            run_command(command, os.path.join(paths.dir, "logs", "repro.log"), opts)
+            run_command(command, paths.at("logs", "repro.log"), opts)
         # 训练诊断（4.7，不参与选择）：seed 0 中间 EMA checkpoint 的 teacher-forced 分 t 误差。
         for step in range(DIAG_INTERVAL, int(opts.gen_steps), DIAG_INTERVAL):
             checkpoint = os.path.join(paths.generator_dir("main", 0), "ema", "model{:09d}.pt".format(step))
@@ -492,7 +497,7 @@ def stage_eval(opts, paths):
                 continue
             command = _eval_command(opts, paths, "main", 0, "val", output, checkpoint=checkpoint, settings="F:1.0",
                                     extra=["--nfe_scan", "", "--skip_naturalness", "--diagnostics", "--boot_scales", "0"])
-            run_command(command, os.path.join(paths.dir, "logs", "diag.log"), opts)
+            run_command(command, paths.at("logs", "diag.log"), opts)
 
 
 VERDICT_KEYS = ("arm", "nfe", "tau_P", "tau_D")
@@ -535,11 +540,11 @@ def stage_review(opts, paths):
     command = _eval_command(opts, paths, arm, 0, "val", output, settings=settings, nfe=selected.get("nfe", opts.nfe),
                             extra=["--review_cases", paths.review_cases, "--export_review", review_dir, "--skip_naturalness",
                                    "--nfe_scan", "", "--boot_scales", "1.0", "--review_settings", settings])
-    run_command(command, os.path.join(paths.dir, "logs", "review_{}.log".format(arm)), opts)
+    run_command(command, paths.at("logs", "review_{}.log".format(arm)), opts)
     arrays = os.path.join(review_dir, "review_arrays.pt")
     count = len(_load(paths.review_cases)["cases"]) if os.path.exists(paths.review_cases) else 18
     indices = ",".join(str(i) for i in range(count))
-    render_log = os.path.join(paths.dir, "logs", "review_render_{}.log".format(arm))
+    render_log = paths.at("logs", "review_render_{}.log".format(arm))
     sheet = [sys.executable, "sample/render_ntu2p_review_sheet.py", "--arrays", arrays, "--output_dir", os.path.join(review_dir, "sheets"),
              "--indices", indices, "--num_random", "0", "--num_walk", "0"]
     run_command(sheet, render_log, opts)
@@ -1212,7 +1217,7 @@ def build_arg_parser():
 
 
 def main(argv=None):
-    opts = build_arg_parser().parse_args(argv)
+    opts = resolve_legacy_args(build_arg_parser().parse_args(argv))
     if opts.test and opts.protocol != "original":
         _say("--test 只允许 --protocol original")
         sys.exit(2)

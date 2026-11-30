@@ -28,6 +28,7 @@ from utils.forecasting_metrics import (
     root_distance_sequence,
 )
 from utils.forecasting_motion import PERSON_DIM, load_forecasting_normalizer, restore_active_motion
+from utils.paths import resolve_legacy_args
 
 
 METHODS = ("repeat", "independent", "concat", "relation")
@@ -707,7 +708,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_visualization(args)
 
 

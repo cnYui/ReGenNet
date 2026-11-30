@@ -14,6 +14,9 @@ from matplotlib.lines import Line2D
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 import numpy as np
 import torch
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy_args
 
 
 COLORS = OrderedDict(
@@ -387,7 +390,7 @@ def build_arg_parser():
 
 
 def main():
-    run_visualization(build_arg_parser().parse_args())
+    run_visualization(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

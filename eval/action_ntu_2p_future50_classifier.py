@@ -24,6 +24,7 @@ from eval.action_xyz_classifier import (
     evaluate_classifier,
 )
 from utils.fixseed import fixseed
+from utils.paths import resolve_legacy_args
 
 
 FIXED_OUTPUTS = (
@@ -329,7 +330,7 @@ def build_arg_parser():
 
 
 def main():
-    run_classifier_training(build_arg_parser().parse_args())
+    run_classifier_training(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from utils.ntu2p_probabilistic_metrics import energy_score, min_ade_curve, apd
 from utils.ntu2p_residual_codec import ResidualCodec, v2_walk
 from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics, copy_last_xyz, compute_ntu_articulation_metrics, articulation_ratios
 from utils.fixseed import fixseed
+from utils.paths import resolve_legacy_args, same_path
 
 
 PREREGISTERED_SCOPE = dict(
@@ -56,7 +57,8 @@ def sampling_scope(args, state, num_windows, full_window_count):
                   checkpoint_step=state["step"], training_seed=state.get("seed"),
                   num_windows=int(num_windows), K=args.num_samples, nfe=list(args.nfe), sample_seed=args.seed)
     reasons = ["{}：实际 {}，预登记 {}".format(key, actual[key], expected)
-               for key, expected in PREREGISTERED_SCOPE.items() if actual[key] != expected]
+               for key, expected in PREREGISTERED_SCOPE.items()
+               if not (same_path(actual[key], expected) if key == "manifest_path" else actual[key] == expected)]
     if int(num_windows) != int(full_window_count):
         reasons.append("未评价完整验证窗口")
     if Path(args.checkpoint).parent.name != "ema":
@@ -75,7 +77,7 @@ def run(args):
         raise ValueError("正式采样评价必须cuda:0")
     fixseed(args.seed)
     model, state = load_ntu2p_graphdiff_checkpoint(args.checkpoint, args.device)
-    if state["manifest_path"] != args.manifest_path:
+    if not same_path(state["manifest_path"], args.manifest_path):
         raise ValueError("评估manifest与训练不一致")
     # 旧 OOF 库以原 FD2 为中心，不能套在微调 draft 上冒充同一 bootstrap 参照。
     if model.fine_tune_prior:
@@ -87,7 +89,7 @@ def run(args):
         windows = {key: value[:args.max_samples] for key, value in windows.items()}
     scope = sampling_scope(args, state, int(windows["obs_xyz"].shape[0]), full_window_count)
     bank = NTU2PResidualBank.load(args.bank_path)
-    if bank.config.get("parent_manifest") != args.manifest_path or bank.config.get("parent_manifest_hash") != cache.manifest_hash:
+    if not same_path(bank.config.get("parent_manifest"), args.manifest_path) or bank.config.get("parent_manifest_hash") != cache.manifest_hash:
         raise ValueError("bootstrap bank与评估manifest不一致")
     pool = BootstrapPool(bank)
     old_codec = bootstrap_codec(bank, args.device)
@@ -197,4 +199,4 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=2718)
     parser.add_argument("--max_samples", type=int, default=-1, help="仅流水线冒烟时限制窗口数，正式评价固定全体")
     parser.add_argument("--export_arrays")
-    run(parser.parse_args())
+    run(resolve_legacy_args(parser.parse_args()))

@@ -7,6 +7,8 @@ from collections import OrderedDict
 
 import numpy as np
 import torch
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy_args
 
 
 MODEL_TYPE = "forecasting_cmdm_decoder"
@@ -235,7 +237,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     sys.exit(run_check(args))
 
 

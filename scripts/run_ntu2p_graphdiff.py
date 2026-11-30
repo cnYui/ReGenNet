@@ -8,11 +8,13 @@ import statistics
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import LegacyPath, resolve_legacy_args, same_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = Path("results/forecasting/ntu120_label")
-SAVE = Path("save/forecasting/ntu120_label")
+BASE = LegacyPath("results/forecasting/ntu120_label")
+SAVE = LegacyPath("save/forecasting/ntu120_label")
 PROTOCOLS = {
     "subjval": dict(manifest=str(BASE / "ntu2p_subjval/manifest_subjval_seed0.json"),
                     cache=str(BASE / "ntu2p_xyz_seq_cache_subjval"),
@@ -43,8 +45,8 @@ def run_one(args, candidate, seed, out):
     result_path = out / "{}_s{}_{}.json".format(candidate, seed, args.split)
     if result_path.exists():
         cached = json.loads(result_path.read_text())
-        if (cached.get("checkpoint") != str(checkpoint) or cached.get("checkpoint_step") != args.steps
-                or cached.get("split") != args.split or cached.get("manifest_path") != protocol["manifest"]):
+        if (not same_path(cached.get("checkpoint"), checkpoint) or cached.get("checkpoint_step") != args.steps
+                or cached.get("split") != args.split or not same_path(cached.get("manifest_path"), protocol["manifest"])):
             raise ValueError("已有评估与请求的checkpoint/步数/split/manifest不一致，必须新建tag")
         return cached
     print("开始 {} seed{} {} {}steps".format(candidate, seed, args.protocol, args.steps), flush=True)
@@ -60,7 +62,9 @@ def run_one(args, candidate, seed, out):
     saved_args = json.loads((run_dir / "args.json").read_text())
     expected = dict(candidate=candidate, seed=seed, num_steps=args.steps,
                     manifest_path=protocol["manifest"], cache_dir=protocol["cache"], prior_checkpoint=str(prior))
-    if any(saved_args.get(key) != value for key, value in expected.items()):
+    path_keys = ("manifest_path", "cache_dir", "prior_checkpoint")
+    if any(not (same_path(saved_args.get(key), value) if key in path_keys else saved_args.get(key) == value)
+           for key, value in expected.items()):
         raise ValueError("已有训练与请求配置不一致，不能复用checkpoint")
     if candidate in FINE_TUNE_CANDIDATES:
         groups = {group["name"]: group["lr"] for group in saved_args.get("optimizer_groups", [])}
@@ -175,4 +179,4 @@ if __name__ == "__main__":
     parser.add_argument("--tag", default="screen5000")
     parser.add_argument("--split", choices=("val", "test"), default="val")
     parser.add_argument("--selection_path")
-    main(parser.parse_args())
+    main(resolve_legacy_args(parser.parse_args()))

@@ -1,0 +1,26 @@
+# 20260709_xyz-loss-search-stageB-lite-l050-f075-key025-contact010_ntu120-o20p40-opt_s1
+
+由 scripts/reorganize_workspace.py 于 2026-11-30 迁移时生成，可手动补充。
+
+| 项 | 值 |
+|---|---|
+| 项目线 | NTU旧协议 |
+| 实验组 | ntu-xyz-loss-search |
+| 配置 | xyz-loss-search-stageB-lite-l050-f075-key025-contact010 |
+| 划分/数据集 | ntu120-o20p40-opt |
+| 种子 | 1 |
+| 旧路径 | `save/forecasting/ntu120_label/xyz_loss_optimal/stageB_lite_l050_f075_key025_contact010_s1`<br>`results/forecasting/ntu120_label/xyz_loss_optimal/stageB/stageB_lite_l050_f075_key025_contact010_s1` |
+
+## 目录
+
+- `train/`：训练脚本的 `--save_dir` 原样内容。权重：无（已清理）。
+- `eval/`：本 run 的评价结果（1 项），子目录名来自旧评价目录。
+
+## 备注
+
+- xyz_loss_optimal 搜索的一个 trial；save 目录内含评价 json
+- 目录内 json checkpoint 字段全部指向 save/forecasting/ntu120_label/xyz_loss_optimal/stageB_lite_l050_f075_key025_contact010_s1
+
+## 相关文档
+
+- （未找到直接引用）

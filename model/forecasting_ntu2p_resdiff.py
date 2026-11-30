@@ -23,6 +23,7 @@ from torch import nn
 import diffusion.gaussian_diffusion as gd
 from diffusion.respace import SpacedDiffusion, space_timesteps
 from model.cmdm import PositionalEncoding, TimestepEmbedder
+from utils.paths import resolve_legacy
 
 
 MODEL_TYPE = "ntu2p_resdiff"
@@ -259,6 +260,7 @@ def save_ntu2p_resdiff_checkpoint(path, model, extra):
 
 
 def load_ntu2p_resdiff_checkpoint(path, device):
+    path = str(resolve_legacy(path))
     state = torch.load(path, map_location=device)
     if state.get("model_type") != MODEL_TYPE:
         raise ValueError("checkpoint model_type 必须是 {}，当前为 {}".format(MODEL_TYPE, state.get("model_type")))

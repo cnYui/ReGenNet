@@ -3,6 +3,9 @@ import glob
 import math
 import numpy as np
 import yaml
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy_args
 
 def load_metrics(path):
     with open(path, "r") as yfile:
@@ -110,7 +113,7 @@ if __name__ == "__main__":
     def parse_opts():
         parser = argparse.ArgumentParser()
         parser.add_argument("evalpath", help="name of the evaluation")
-        return parser.parse_args()
+        return resolve_legacy_args(parser.parse_args())
 
     opt = parse_opts()
     evalpath = opt.evalpath

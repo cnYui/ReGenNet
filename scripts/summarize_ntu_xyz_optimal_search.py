@@ -3,6 +3,9 @@ import json
 import os
 from collections import OrderedDict
 from datetime import datetime
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -118,7 +121,7 @@ def build_arg_parser():
 
 
 def main():
-    summarize(build_arg_parser().parse_args())
+    summarize(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

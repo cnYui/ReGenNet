@@ -6,9 +6,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy
 
-CTRL = "results/forecasting/ntu120_label/ntu2p_residual_refiner_xyz_inter001_s0_5000_visualization_random/source/arrays/ntu_label_xyz_samples.pt"
-NEW = "results/forecasting/ntu120_label/ntu2p_residual_refiner_xyz_artic_s2_5_dct1_root01_s0_5000_visualization_random/source/arrays/ntu_label_xyz_samples.pt"
+CTRL = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_residual_refiner_xyz_inter001_s0_5000_visualization_random/source/arrays/ntu_label_xyz_samples.pt"))
+NEW = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_residual_refiner_xyz_artic_s2_5_dct1_root01_s0_5000_visualization_random/source/arrays/ntu_label_xyz_samples.pt"))
 OUT = sys.argv[1]
 
 JOINTS = [("L wrist", 20), ("R wrist", 21), ("L ankle", 7), ("R ankle", 8)]

@@ -8,6 +8,7 @@ from visualize.joints2smpl.src.smplify import SMPLify3D
 from tqdm import tqdm
 import utils.rotation_conversions as geometry
 import argparse
+from utils.paths import resolve_legacy_args
 
 
 class joints2smpl:
@@ -119,7 +120,7 @@ if __name__ == '__main__':
     parser.add_argument("--input_path", type=str, required=True, help='Blender file or dir with blender files')
     parser.add_argument("--cuda", type=bool, default=True, help='')
     parser.add_argument("--device", type=int, default=0, help='')
-    params = parser.parse_args()
+    params = resolve_legacy_args(parser.parse_args())
 
     simplify = joints2smpl(device_id=params.device, cuda=params.cuda)
 

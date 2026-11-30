@@ -20,6 +20,7 @@ from model.forecasting_ntu_2p_diffusion import (
 )
 from utils.fixseed import fixseed
 from utils.ntu_2p_rot6d import check_ntu_2p_rot6d, ntu_2p_rot6d_to_xyz
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -273,7 +274,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     if args.obs_len + args.pred_len != args.window_len:
         raise ValueError("obs_len + pred_len 必须等于 window_len")
     sample_ntu2p_forecasting_diffusion(args)

@@ -12,9 +12,9 @@ from scripts.run_ntu2p_articulation_stage1 import COMMON_TRAIN_ARGS, SAVE_ROOT, 
 from scripts.run_ntu2p_articulation_stage2 import COMBO, _row
 
 import sys
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_articulation_stage3"
-
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage3"))
 CONFIGS = {
     "s2_5_dct1_root01": COMBO + ["--dct_low_amplitude_loss_weight", "1.0", "--dct_mid_amplitude_loss_weight", "1.0", "--root_loss_weight", "0.1"],
     "s2_3_dct1": COMBO + ["--dct_low_amplitude_loss_weight", "1.0", "--dct_mid_amplitude_loss_weight", "1.0"],
@@ -23,7 +23,7 @@ CONFIGS = {
 
 
 def _save_dir(config, seed, steps, prefix="s3"):
-    return os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_{}_s{}_{}".format(prefix, config, seed, steps))
+    return legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_{}_s{}_{}".format(prefix, config, seed, steps))
 
 
 def _train(config, seed, steps, dry_run, prefix="s3", extra_args=()):
@@ -50,7 +50,7 @@ def main():
     parser.add_argument("--seeds", nargs="*", type=int, default=[1, 2])
     parser.add_argument("--long_steps", type=int, default=20000, help="0 表示不跑长训")
     parser.add_argument("--dry_run", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     rows = []
     jobs = [(seed, 5000) for seed in args.seeds]

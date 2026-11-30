@@ -3,13 +3,14 @@ import os
 from visualize import vis_utils
 import shutil
 from tqdm import tqdm
+from utils.paths import resolve_legacy_args
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument("--input_path", type=str, required=True, help='stick figure mp4 file to be rendered.')
     parser.add_argument("--cuda", type=bool, default=True, help='')
     parser.add_argument("--device", type=int, default=0, help='')
-    params = parser.parse_args()
+    params = resolve_legacy_args(parser.parse_args())
 
     assert params.input_path.endswith('.mp4')
     parsed_name = os.path.basename(params.input_path).replace('.mp4', '').replace('sample', '').replace('rep', '')

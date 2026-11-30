@@ -24,17 +24,23 @@ import torch
 
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR, NTU2PXYZSeqCache, eval_windows
 from scripts.run_ntu2p_trackb import MAIN_CONFIG  # 与驱动同一主线（第 2 批后为 FD2）
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 SECTIONS = ("codec", "apply_equivalence", "denoiser", "sampling", "metrics", "folds", "bank_smoke", "train_smoke", "eval_smoke", "driver")
 PYTHON = sys.executable
-SUBJVAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-SUBJVAL_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
-SUBJVAL_BASELINE = "save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt"
-ORIGINAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
+SUBJVAL_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
+SUBJVAL_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
+SUBJVAL_BASELINE = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt"))
+ORIGINAL_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
 ORIGINAL_V2 = "save/forecasting/ntu120_label/ntu2p_v2_{}_s{{}}_10000/ema/model000010000.pt".format(MAIN_CONFIG)
 SUBJVAL_V2 = "save/forecasting/ntu120_label/ntu2p_v2subj_{}_s{{}}_10000/ema/model000010000.pt".format(MAIN_CONFIG)
-ORIGINAL_A0 = "save/forecasting/ntu120_label/ntu2p_v2_A0_s0_10000/ema/model000010000.pt"
+ORIGINAL_A0 = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_v2_A0_s0_10000/ema/model000010000.pt"))
 FINGERTIPS = ((20, (27, 30, 33, 36, 39)), (21, (42, 45, 48, 51, 54)))
+
+
+def _v2(template, seed):
+    """旧路径模板先填种子再解析：模板本身不是可解析的路径。"""
+    return str(resolve_legacy(template.format(seed)))
 
 
 class Report(object):
@@ -79,8 +85,8 @@ def _windows(manifest, cache_dir, count):
 
 
 def _subjval_base(seed=0):
-    path = SUBJVAL_V2.format(seed)
-    return path if os.path.exists(path) else ORIGINAL_V2.format(seed)
+    path = _v2(SUBJVAL_V2, seed)
+    return path if os.path.exists(path) else _v2(ORIGINAL_V2, seed)
 
 
 # ---------------------------------------------------------------- 1 codec
@@ -143,7 +149,7 @@ def check_apply_equivalence(report, scratch):
     from utils.ntu2p_residual_codec import ResidualCodec, codec_frames, condition_features, repeat_frames
     from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics
 
-    model, _ = load_ntu2p_model_checkpoint(ORIGINAL_V2.format(0), "cpu")
+    model, _ = load_ntu2p_model_checkpoint(_v2(ORIGINAL_V2, 0), "cpu")
     data = _windows(ORIGINAL_MANIFEST, DEFAULT_CACHE_DIR, 16)
     obs, target, action = data["obs_xyz"], data["target_xyz"], data["action"]
     codec, projector = ResidualCodec(), SkeletonProjector()
@@ -440,7 +446,7 @@ def _bank_args(scratch, output, skip):
 
     return _argparse.Namespace(
         parent_manifest=SUBJVAL_MANIFEST, parent_cache_dir=SUBJVAL_CACHE, folds_dir=os.path.join(scratch, "folds_subjval"),
-        fold_checkpoints=[ORIGINAL_V2.format(0)] * 3, insample_checkpoint=None, output=output, protocol="subjval", batch_size=64,
+        fold_checkpoints=[_v2(ORIGINAL_V2, 0)] * 3, insample_checkpoint=None, output=output, protocol="subjval", batch_size=64,
         glitch_threshold=0.25, device="cpu", allow_cpu_for_smoke_test=True, max_sequences=6, skip_oof_assert_for_smoke=skip)
 
 
@@ -451,7 +457,7 @@ def check_bank_smoke(report, scratch):
 
     output = os.path.join(scratch, "smoke_bank.pt")
     command = [PYTHON, "scripts/build_ntu2p_oof_residual_bank.py", "--parent_manifest", SUBJVAL_MANIFEST, "--parent_cache_dir", SUBJVAL_CACHE,
-               "--folds_dir", os.path.join(scratch, "folds_subjval"), "--fold_checkpoints"] + [ORIGINAL_V2.format(0)] * 3 + [
+               "--folds_dir", os.path.join(scratch, "folds_subjval"), "--fold_checkpoints"] + [_v2(ORIGINAL_V2, 0)] * 3 + [
                "--output", output, "--device", "cpu", "--allow_cpu_for_smoke_test", "--skip_oof_assert_for_smoke", "--max_sequences", "6",
                "--batch_size", "64"]
     code, seconds = _run(command, os.path.join(scratch, "bank_smoke.log"))
@@ -835,7 +841,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scratch_dir", required=True)
     parser.add_argument("--only", default=None, help="逗号分隔的节名")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     torch.set_num_threads(2)
     os.makedirs(args.scratch_dir, exist_ok=True)
     sections = [s.strip() for s in args.only.split(",")] if args.only else list(SECTIONS)

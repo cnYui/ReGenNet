@@ -15,8 +15,9 @@ from scripts.run_ntu2p_articulation_stage2 import _row
 from scripts.run_ntu2p_articulation_stage3 import _save_dir, _train
 from scripts.run_ntu2p_final_10k import CONFIG, _evaluate_test, _split_rows, _write_final
 from scripts.run_ntu2p_lr_ema import EMA, SEEDS, STEPS, _stats
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_root_inter"
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_root_inter"))
 CONTROL = "const-EMA"
 ROOT = ["--root_head_mode", "dct", "--root_dct_k", "5"]
 # 与最低 mpjpe 相差不到该值的 inter 权重视为并列，取较小者（对训练目标改动更小）。
@@ -185,7 +186,7 @@ def main():
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--stage_b", action="store_true", help="Stage A 判断 root 与某个 inter 权重都采纳时，训练两者的组合")
     parser.add_argument("--test_config", default=None, help="判断完成后单独调用：只评估选中配置的 test 终点")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     if args.test_config:
         _run_test(args.test_config)
         return

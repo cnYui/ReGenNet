@@ -27,9 +27,10 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR, NTU2
 from model.forecasting_ntu2p_residual_xyz import build_residual_ramp
 from model.ntu2p_retrieval_anchor import RetrievalAnchor
 from utils.ntu2p_canonical import canonical_frame, to_canonical
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
 BANK_FILE = "train_retrieval_bank.pt"
 
 
@@ -42,7 +43,7 @@ def parse_args():
     parser.add_argument("--num_threads", type=int, default=3)
     parser.add_argument("--k", type=int, default=16)
     parser.add_argument("--out", default=None)
-    return parser.parse_args()
+    return resolve_legacy_args(parser.parse_args())
 
 
 def _max_abs(a, b):

@@ -23,6 +23,7 @@ from data_loaders.forecasting.ntu_label import (
     summarize_entries,
 )
 from utils.fixseed import fixseed
+from utils.paths import resolve_legacy_args
 
 
 MODEL_TYPE = "temporal_cnn_action_classifier"
@@ -946,7 +947,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_classifier_gate(args)
 
 

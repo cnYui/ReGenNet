@@ -13,12 +13,14 @@ import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
-MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-BASELINE = "save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"
+MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
+BASELINE = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"))
+# 旧根目录下每个 run 迁到不同位置，只能拼出完整 run 路径后再解析
 SAVE_ROOT = "save/forecasting/ntu120_label"
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_articulation_stage1"
-
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage1"))
 # 与 ntu2p_residual_refiner_xyz_inter001_s0_5000/args.json 一致的公共条件；被测因子之外全部不变。
 COMMON_TRAIN_ARGS = [
     "--manifest_path", MANIFEST,
@@ -44,7 +46,7 @@ RUNS = OrderedDict(
 
 CONTROL = {
     "run": "control_inter001",
-    "save_dir": os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000"),
+    "save_dir": legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000"),
 }
 
 
@@ -64,7 +66,7 @@ def _run(command):
 
 
 def _save_dir(name, steps):
-    return os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_{}".format(name, steps))
+    return legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_{}".format(name, steps))
 
 
 def _checkpoints(save_dir):
@@ -150,7 +152,7 @@ def main():
     parser.add_argument("--only", nargs="*", default=None, help="只执行指定 run 名称")
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--skip_control", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     rows = []
     if not args.skip_control:

@@ -8,8 +8,30 @@
 - 实现前必须先完成 design / plan；把上下文、决策、取舍和结果写入 `docs/ai/context/`。
 - 新增上下文只创建 `YYYYMMDD-HHMMSS-文件名.md`，不修改、不重命名历史文件；删除只由每日文档维护任务执行（`scripts/prune_ai_context.py`：文件名日期超过 15 天、且未被入口/仓库文件或其它保留文档引用、无 `<!-- prune:keep -->` 标记），需长期保留的文档要被入口引用或加该标记；被删文件可从 git 历史找回。
 - 代码注释写原因，不写过程；优先函数式、复用现有模块，保持 KISS/DRY。
+- 训练、评价与分析产物一律按下方「目录与命名规范」存放和命名（每次训练一个 `runs/` 文件夹），不得写回 `save/`、`results/`。
 - `CLAUDE.md` 是指向 `AGENTS.md` 的软链接，只维护 `AGENTS.md`；CI 会拦截把它替换成普通文件的 PR。
 - 代码提交：在 feature 分支提交后运行 `python3 scripts/ship_pr.py`（本机 Claude Code 审查 → 推送并向 `fork`（cnYui/ReGenNet）建 PR → CI 约定检查通过后自动 merge 并删除远端分支 → 本地 `main` 快进、删除已合并分支）；只同步本地用 `python3 scripts/ship_pr.py sync`。`origin` 为原作者仓库，不提交。本地 `main` 上游为 `fork/main`。
+
+## 目录与命名规范（训练与评价必须遵守；用户 2026-11-30 确认）
+
+- **每次训练一个文件夹**：`runs/<YYYYMMDD>_<实验-配置>_<划分或数据集>_s<种子>/`。
+  - 日期是训练开始日期。`实验-配置` 由小写实验族加配置代号组成，内部只用 `-`。
+  - 划分或数据集，如 `original`、`subjval`、`interhuman`、`ntu120-o20p40`。种子写 `s0`、`s1`……
+  - 步数和超参数不进名字，记在 `train/args.json`。同一配置、划分、种子再训不同版本时加区分后缀（如 `-5k`），不得覆盖已有 run。
+  - 用 `utils.paths.run_dir(配置, 划分, 种子)` 建目录，训练脚本的 `--save_dir` 指向 `runs/<run>/train`。同名 run 已存在时它会报错；续训或给已有 run 补评价传 `exist_ok=True`，训练新版本则加区分后缀。NTU2P 训练入口遇到已有 `args.json` 的目录会拒绝训练（`refuse_existing_run`），旧驱动因此不会覆盖迁移后缺权重的历史 run。
+- **run 文件夹里只放这次训练的东西**：
+  - `README.md`（必须）：目的、完整训练命令、依赖的 run、预登记与结果文档路径、结论。
+  - `train/`：训练脚本 `--save_dir` 的原样内容，不改内部布局。
+  - `eval/<评价名>/`：这个 run 的全部评价。
+  - `logs/`：驱动打印的输出。
+  - 依赖多个 run 的评价放在最后训练的那个 run 里，README 写明依赖。
+- **跨 run 的内容**放 `experiments/<YYYYMMDD>_<名称>/`：汇总、对比、诊断、页面。它的 `README.md` 列出用到的 run 和对应文档。
+- **数据**在 `data/`（`caches/`、`manifests/`、`folds/`、`banks/`），只读；新数据放对应子目录并在 `utils/paths.py` 里加常量。
+- **索引**：新增 run 或实验后，在 `runs/INDEX.md` 或 `experiments/INDEX.md` 追加一行。
+- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧路径由 `utils/paths.py` 的 `resolve_legacy` 按逐文件映射表解析：入口脚本自动解析命令行参数，checkpoint、manifest、缓存与残差库的加载函数也会解析其中记录的旧路径；比较新旧两种写法的路径用 `same_path`。内容迁到多个新位置的旧目录（`save/forecasting/<数据集>`、`results/.../ntu2p_trackb` 等）不能整体解析，命令行参数里也保持旧写法；要先拼出完整旧路径再解析（`legacy_join`、`LegacyPath(目录) / 名称`、`legacy_glob`）。映射表 `docs/ai/context/20261130-102000-workspace-reorganization-mapping-regennet.csv` 被代码依赖，须长期保留。不要恢复旧目录。
+- **冒烟测试和调试输出**不建 run，放会话临时目录。
+- **入库**：只跟踪 `runs/*/README.md`、`experiments/*/README.md` 与两个 `INDEX.md`；`data/` 与其余产物不入库。
+- **删除、移动或改名 `runs/`、`experiments/` 下已有内容，须先得到用户确认。**
 
 ## 当前研究入口
 
@@ -51,6 +73,7 @@
 
 ## 文档入口
 
+- 2026-11-30 目录整理记录（规范见上方「目录与命名规范」）：原 `save/`、`results/` 按逐文件映射表全部迁移；用户确认 2026-11-27 删除 120 个 run 的 model 权重是有意的，只剩的 opt*.pt（42 GB）在整理时删除；NTU2PForecast 的缓存软链接已改指 `data/caches/ntu2p_xyz_seq_{original,subjval}`。设计、盘点、结果：`docs/ai/context/20261130-104500-workspace-reorganization-design-regennet.md`、`docs/ai/context/20261130-102000-workspace-reorganization-inventory-regennet.md`、`docs/ai/context/20261130-102909-workspace-reorganization-result-regennet.md`。
 - 长期项目记忆：`docs/ai/context/20260614-185753-regennet-key-context-extracted-from-agents.md`
 - 阶段性设计、实验和结果：`docs/ai/context/` 下按时间戳文件
 - 本次压缩计划与结果：`docs/ai/context/20260822-100457-agents-slimming-plan.md`、`docs/ai/context/20260822-100457-agents-slimming-result.md`

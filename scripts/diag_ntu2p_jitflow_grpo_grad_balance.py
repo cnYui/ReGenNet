@@ -8,11 +8,12 @@ from model.forecasting_ntu2p_jitflow import _repeat, load_ntu2p_jitflow_checkpoi
 from train.train_ntu2p_jitflow import endpoint_loss
 from train.train_ntu2p_jitflow_grpo import rollout, _step_stats, reward_terms, total_reward, REWARD_SETS
 from train.train_ntu2p_v2 import _base_loss_args
+from utils.paths import resolve_legacy
 torch.manual_seed(0)
 ck = "save/forecasting/ntu120_label/ntu2p_jitflow_subjval_J4-tmix_s0_5000/ema/model000005000.pt"
 policy, _ = load_ntu2p_jitflow_checkpoint(ck, "cuda:0"); policy.eval()
 ref = copy.deepcopy(policy)
-base = json.load(open("save/forecasting/ntu120_label/ntu2p_jitflow_subjval_J4-tmix_s0_5000/args.json"))
+base = json.load(open(resolve_legacy("save/forecasting/ntu120_label/ntu2p_jitflow_subjval_J4-tmix_s0_5000/args.json")))
 ns = argparse.Namespace(**base)
 cache = NTU2PXYZSeqCache.load("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval", "train", device="cuda:0")
 b = NTU2PXYZTrainSampler(cache, 4, seed=3).sample()

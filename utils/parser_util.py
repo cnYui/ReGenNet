@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import argparse
 import os
 import json
+from utils.paths import resolve_legacy_args
 
 #  model000100000.pt -> 权重
 #  args.json         -> 构造同样模型所需的配置
@@ -11,7 +12,7 @@ def parse_and_load_from_model(parser):
     add_data_options(parser)
     add_model_options(parser)
     add_diffusion_options(parser)
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     args_to_overwrite = []
     for group_name in ['dataset', 'model', 'diffusion']:
         args_to_overwrite += get_args_per_group_name(parser, args, group_name)
@@ -44,7 +45,7 @@ def parse_and_load_from_model_wo_data(parser):
     # cgenerate 会显式传入数据相关参数，因此这里不加载 data options。
     add_model_options(parser)
     add_diffusion_options(parser)
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     args_to_overwrite = []
     for group_name in ['model', 'diffusion']:
         args_to_overwrite += get_args_per_group_name(parser, args, group_name)
@@ -298,7 +299,7 @@ def train_args():
     add_training_options(parser)
 
     # 7. 解析命令行参数并返回给 train/train_mdm.py。
-    return parser.parse_args()
+    return resolve_legacy_args(parser.parse_args())
 
 
 def generate_args():

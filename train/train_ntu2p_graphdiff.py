@@ -18,6 +18,7 @@ from train.train_ntu2p_v2 import build_arg_parser as v2_parser, _device, _estima
 from utils.fixseed import fixseed
 from utils.ntu2p_residual_codec import glitch_mask
 from utils.ntu_smplx_2p_xyz import copy_last_xyz
+from utils.paths import resolve_legacy_args, same_path
 
 
 CANDIDATES = {"C1": (False, False, False), "C2": (True, False, False),
@@ -107,7 +108,7 @@ def run(args):
     args.device = str(device)
     os.makedirs(args.save_dir, exist_ok=True)
     prior, prior_state = load_ntu2p_model_checkpoint(args.prior_checkpoint, device)
-    if prior_state.get("manifest_path") != args.manifest_path:
+    if not same_path(prior_state.get("manifest_path"), args.manifest_path):
         raise ValueError("先验与训练manifest不一致，禁止跨协议复用权重")
     cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", args.manifest_path, device)
     graph, phase, diffusion = CANDIDATES[args.candidate]
@@ -203,4 +204,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

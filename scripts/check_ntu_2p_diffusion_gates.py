@@ -35,6 +35,7 @@ from utils.ntu_2p_rot6d import (
     ntu_2p_rot6d_to_xyz,
     split_ntu_2p_rot6d,
 )
+from utils.paths import legacy_join, resolve_legacy_args
 
 
 DEFAULT_TRAIN_H5 = "dataset/ntu120/smplx/conditioned/xsub.train.h5"
@@ -76,7 +77,7 @@ def _assert_positive(name, tensor, min_value=1e-9):
 
 
 def _build_manifest(args):
-    manifest_path = args.manifest_path or os.path.join(args.save_dir, "manifest_seed{}.json".format(args.seed))
+    manifest_path = args.manifest_path or legacy_join(args.save_dir, "manifest_seed{}.json".format(args.seed))
     manifest = ensure_ntu_2p_diffusion_manifest(
         train_h5_path=args.train_data_path,
         test_h5_path=args.test_data_path,
@@ -153,7 +154,7 @@ def _build_small_model(args, device):
 
 
 def _save_gate_checkpoint(args, model, optimizer, step):
-    save_root = os.path.join(args.save_dir, "checkpoint_smoke")
+    save_root = legacy_join(args.save_dir, "checkpoint_smoke")
     os.makedirs(save_root, exist_ok=True)
     model_path = os.path.join(save_root, "model{:09d}.pt".format(step))
     opt_path = os.path.join(save_root, "opt{:09d}.pt".format(step))
@@ -337,7 +338,7 @@ def _gate_train_checkpoint_and_sampling(args, summary, batch, device):
 
 
 def _gate_eval(args, summary, checkpoint_path):
-    eval_dir = os.path.join(args.save_dir, "eval_smoke")
+    eval_dir = legacy_join(args.save_dir, "eval_smoke")
     eval_args = SimpleNamespace(
         mode="diffusion",
         manifest_path=args.manifest_path,
@@ -379,7 +380,8 @@ def run_gates(args):
     if args.window_len != 60 or args.obs_len != 10 or args.pred_len != 50:
         raise ValueError("阶段 0 gate 固定 window_len=60, obs_len=10, pred_len=50")
     fixseed(args.seed)
-    os.makedirs(args.save_dir, exist_ok=True)
+    # 默认 save_dir 是旧 phase0_gates 目录，其 manifest 与其余产物迁到了不同位置：逐个文件解析，不建旧目录
+    os.makedirs(os.path.dirname(legacy_join(args.save_dir, "gate_summary.json")), exist_ok=True)
     device = _device()
     summary = OrderedDict()
     summary["created_at"] = _utc_now()
@@ -393,7 +395,7 @@ def run_gates(args):
     _gate_eval(args, summary, checkpoint_path)
 
     summary["pass"] = True
-    _write_json(os.path.join(args.save_dir, "gate_summary.json"), summary)
+    _write_json(legacy_join(args.save_dir, "gate_summary.json"), summary)
     print(json.dumps(summary, indent=2, sort_keys=False, ensure_ascii=False))
     return summary
 
@@ -419,7 +421,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_gates(args)
 
 

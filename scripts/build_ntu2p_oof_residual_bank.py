@@ -23,6 +23,7 @@ from scripts.build_ntu2p_subject_holdout_manifest import performer
 from train.train_ntu2p_v2 import _device
 from utils.ntu2p_probabilistic_metrics import window_mpjpe
 from utils.ntu2p_residual_codec import GLITCH_STEP_M, OBS_LEN, PRED_LEN, ResidualCodec, codec_frames, condition_features, glitch_mask
+from utils.paths import resolve_legacy_args
 
 
 WINDOW_LEN = OBS_LEN + PRED_LEN
@@ -200,4 +201,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    build(build_arg_parser().parse_args())
+    build(resolve_legacy_args(build_arg_parser().parse_args()))
