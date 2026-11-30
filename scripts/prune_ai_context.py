@@ -4,7 +4,7 @@
 保留规则（任一命中即保留）：
 1. 文件名日期（YYYYMMDD 前缀）在保留期内，或文件名没有日期前缀；
 2. 正文含 `<!-- prune:keep -->` 标记；
-3. 文件名出现在其它任一 git 跟踪文件中（AGENTS.md、README、脚本、context 子目录等）；
+3. 文件名出现在其它任一 git 跟踪文件中（CLAUDE.md、README、脚本、context 子目录等）；
 4. 文件名出现在已保留的 context 文档中（按闭包传递）——入口常写"详见 X 及其引用文档"，只看直接引用会切断这条链。
 
 引用按文件名子串匹配，与 check_repo_conventions.py 的悬空引用检查（git grep -F）口径一致。

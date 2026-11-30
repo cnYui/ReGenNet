@@ -2,7 +2,7 @@
 """仓库约定检查：PR 合并前的 CI 与本地 scripts/ship_pr.py 共用同一套规则。
 
 检查 base...head（以 merge-base 为起点）之间的改动：
-1. CLAUDE.md 必须是指向 AGENTS.md 的软链接；
+1. 入口只有 CLAUDE.md：必须是普通文件，AGENTS.md 不得重新出现；
 2. docs/ai/context/ 历史文件不得修改；只能删除文件名日期已超过保留期的文件（每日清理由
    scripts/prune_ai_context.py 执行），且删除后不得留下悬空引用；新增 .md 必须命名为 YYYYMMDD-HHMMSS-名称.md；
 3. 改动的 .py 文件不得新增 ruff 问题（目标 Python 3.7）。
@@ -56,15 +56,17 @@ def parse_name_status(raw: str) -> List[Change]:
     return changes
 
 
-def check_claude_symlink(head: str) -> List[str]:
+def check_entry(head: str) -> List[str]:
+    """2026-11-30 起 AGENTS.md 已删除；仍按旧入口工作的会话可能重新建出它，形成两份入口。"""
+    errors = []
     entry = git("ls-tree", head, "--", "CLAUDE.md").split()
     if not entry:
-        return ["CLAUDE.md 不存在：它应是指向 AGENTS.md 的软链接（ln -s AGENTS.md CLAUDE.md）"]
-    mode, _, blob = entry[:3]
-    if mode == SYMLINK_MODE and git("cat-file", "blob", blob) == "AGENTS.md":
-        return []
-    return [f"CLAUDE.md 必须是指向 AGENTS.md 的软链接（当前 git mode={mode}）；"
-            "请把改动合并进 AGENTS.md，再执行 ln -sfn AGENTS.md CLAUDE.md"]
+        errors.append("CLAUDE.md 不存在：它是仓库唯一的 AI 入口")
+    elif entry[0] == SYMLINK_MODE:
+        errors.append("CLAUDE.md 应是普通文件，不再是软链接")
+    if git("ls-tree", head, "--", "AGENTS.md").strip():
+        errors.append("AGENTS.md 已于 2026-11-30 删除，入口只有 CLAUDE.md；请把要保留的内容并入 CLAUDE.md")
+    return errors
 
 
 def dangling_references(head: str, names: List[str]) -> Dict[str, List[str]]:
@@ -155,7 +157,7 @@ def run_checks(base: str, head: str = "HEAD", ruff: Optional[str] = None) -> Lis
     # 清理删除的旧文档与新增归档可能被相似度判成改名，context 部分按不识别改名比较
     context_changes = parse_name_status(git("diff", "--name-status", "--no-renames", "-z",
                                             merge_base, head, "--", CONTEXT_DIR))
-    errors = check_claude_symlink(head) + check_context_docs(context_changes, head)
+    errors = check_entry(head) + check_context_docs(context_changes, head)
     if ruff is not None:
         errors += check_python(ruff, merge_base, head, changes)
     return errors

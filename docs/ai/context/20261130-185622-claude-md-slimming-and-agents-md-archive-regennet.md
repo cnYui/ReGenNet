@@ -1,3 +1,35 @@
+<!-- prune:keep -->
+
+# 入口精简：删除 AGENTS.md，CLAUDE.md 只留目录与命名规范（ReGenNet）
+
+## 起因
+
+2026-11-30 用户要求精简 `AGENTS.md` 与 `CLAUDE.md`，原话：“把AGENTS.md文件可以删除，只保留最简的目录与命名规范即可”。
+
+## 决定
+
+- **入口**：删除 `AGENTS.md`；`CLAUDE.md` 由指向它的软链接改为普通文件，只写最简的目录与命名规范。
+- **归档**：原入口全文照抄在本文末尾。本文带 `<!-- prune:keep -->`，按 `prune_ai_context.py` 的闭包规则，原入口引用的文档仍免于每日清理。
+- **被移出入口的内容**：稳定约束、当前研究入口、解释边界、文档入口这几节只留在本归档里。旧路径解析的用法见 `utils/paths.py` 的模块与函数说明。
+- **依赖原入口的脚本同步调整**：
+  - `check_repo_conventions.py`：原规则是“CLAUDE.md 必须是指向 AGENTS.md 的软链接”，改为“入口只有 CLAUDE.md，必须是普通文件，AGENTS.md 不得重新出现”。仍按旧入口工作的会话可能会重新建出 AGENTS.md，新规则在 CI 拦下这种情况。
+  - `daily_docs_maintenance.py`：去掉“用本机 Claude Code 压缩 AGENTS.md”这一步，只保留 docs/ai/context 清理，因为入口里已没有可压缩的内容。crontab 命令不变。
+  - `ship_pr.py` 的审查提示：阻断项“违反 CLAUDE.md「稳定约束」或「解释边界」”改为“违反 CLAUDE.md 的目录与命名规范”，因为前两节已不在入口里。
+  - `prune_ai_context.py`：说明文字里的 AGENTS.md 改为 CLAUDE.md。
+
+## 验证
+
+- **约定检查**：`check_repo_conventions.py --base fork/main`（含 ruff）通过。新入口检查对本分支 HEAD 无报错；对 fork/main 报两条，即 CLAUDE.md 仍是软链接、AGENTS.md 仍存在。
+- **清理保护范围不变**：用 `prune_ai_context.py --dry-run` 分别以 20261201、20261231、20270630 为当天日期，在 fork/main 与本分支上预演。
+  - 两边待删文件都是 0。
+  - 本分支多保留 1 个文件，就是本文。
+  - 原来靠 AGENTS.md 引用保留的文档，改为经本文间接保留（20270630 的预演中记为“经本文间接引用”的有 26 个）。
+- **每日维护预演**：`daily_docs_maintenance.py --dry-run` 正常完成清理，输出“无过期文档，不建 PR”；临时 worktree 与分支都已清理。
+- **归档一致**：本文末尾代码块的内容与删除前的 AGENTS.md 逐字节一致（`diff` 无差异）。
+
+## 原 AGENTS.md 全文（删除前，fork/main aabd970，82 行）
+
+````markdown
 # ReGenNet AI 入口
 
 > **只修改 `AGENTS.md`。** `CLAUDE.md` 是指向本文件的软链接（Claude Code 读 `CLAUDE.md`，Codex 等读 `AGENTS.md`，内容是同一份）；不要编辑、删除或替换 `CLAUDE.md`。
@@ -80,3 +112,4 @@
 - 20260902 摆动恢复工作的文档索引、CLAUDE.md 建立、PR #1 合并与仓库同步记录：`docs/ai/context/20260902-221812-claude-md-setup-and-articulation-recovery-pr-sync-result.md`
 - CLAUDE.md 软链接、本机 Claude 审查 + PR 自动合并 CI、本地 main 同步脚本：设计 `docs/ai/context/20260924-104641-claude-md-symlink-and-pr-auto-merge-design-and-plan.md`，实现与验证 `docs/ai/context/20260924-105223-claude-md-symlink-and-pr-auto-merge-result.md`，端到端结果 `docs/ai/context/20260924-105858-pr-auto-merge-pipeline-e2e-result.md`
 - 每日文档维护（本机 crontab 每天 03:30 运行 `scripts/daily_docs_maintenance.py`：独立 worktree 里先清理 `docs/ai/context/`、再用本机 Claude Code 压缩本文件并把移除内容完整归档，经 `ship_pr.py` 自动合并；日志 `~/.local/state/regennet-docs-maintenance/`）：设计 `docs/ai/context/20260924-110849-daily-docs-maintenance-cron-design-and-plan.md`，实现与验证 `docs/ai/context/20260924-111530-daily-docs-maintenance-cron-result.md`，审查跟进（CI 校验被删文件已过保留期）`docs/ai/context/20260924-111820-daily-docs-maintenance-review-followup.md`，首次正式运行（PR #7，删 111、精简 1 条）`docs/ai/context/20260924-112805-daily-docs-maintenance-first-run-result.md`
+````
