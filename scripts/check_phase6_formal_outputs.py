@@ -8,7 +8,7 @@ from collections import OrderedDict
 import numpy as np
 import torch
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
-from utils.paths import resolve_legacy_args
+from utils.paths import resolve_legacy_args, same_path
 
 
 MODEL_TYPE = "forecasting_cmdm_decoder"
@@ -54,7 +54,7 @@ def _finite_number(value):
 def _same_path(a, b):
     if not a or not b:
         return False
-    return os.path.abspath(a) == os.path.abspath(b) or os.path.normpath(a) == os.path.normpath(b)
+    return same_path(a, b)  # 历史 metadata 记录的是迁移前路径
 
 
 def _check_checkpoint(args, errors):

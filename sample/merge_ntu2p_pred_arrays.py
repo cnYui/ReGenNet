@@ -17,7 +17,7 @@ import torch
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
-from utils.paths import resolve_legacy_args
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
 def _sample_ids(data):
@@ -60,6 +60,7 @@ def main():
         if "=" not in item:
             raise ValueError("--input 须为 名称=路径，当前为 {}".format(item))
         name, path = item.split("=", 1)
+        path = str(resolve_legacy(path))  # 名称=路径 整体不以 save/ 开头，参数解析不会处理
         inputs.append((name, path))
     merged = merge(inputs, args.method_key)
     torch.save(merged, args.output)

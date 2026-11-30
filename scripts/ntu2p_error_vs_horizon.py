@@ -23,7 +23,7 @@ from model.rotation2xyz import Rotation2xyz_x
 from utils.fixseed import fixseed
 from utils.ntu_2p_rot6d import ntu_2p_rot6d_to_xyz
 from utils.ntu_smplx_2p_xyz import copy_last_xyz, local_pose, root_positions
-from utils.paths import resolve_legacy_args
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 CURVES = ("mpjpe", "root", "local", "rel_root")
 TITLES = {
@@ -137,7 +137,8 @@ def main():
     parser.add_argument("--device", default="cuda:0")
     args = resolve_legacy_args(parser.parse_args())
 
-    checkpoints = OrderedDict(item.split("=", 1) for item in args.checkpoint)
+    # 名称=路径 整体不以 save/ 开头，参数解析不会处理，拆开后再解析
+    checkpoints = OrderedDict((name, str(resolve_legacy(path))) for name, path in (item.split("=", 1) for item in args.checkpoint))
     count, curves = compute_curves(args, checkpoints)
     grouped = group_curves(curves)
     with open(args.output_json, "w") as handle:

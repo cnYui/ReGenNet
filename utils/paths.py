@@ -89,7 +89,8 @@ def _stable_name(kind, key, pattern, make):
 
 def _legacy_run_name(dataset, name):
     """旧 run 名 <配置>_s<种子>[_<步数>][_<后缀>] -> runs/ 下的规范名；旧名用步数与后缀（如 _grpo1500）区分版本，二者保留为区分后缀。"""
-    match = re.fullmatch(r"(.+?)_s(\d+)(?:_(\d+))?((?:_[A-Za-z][^/]*)?)", name)
+    # 贪婪匹配取最后一个 _s<种子>：配置代号里可能有 s2_5、s1_6 这类片段
+    match = re.fullmatch(r"(.+)_s(\d+)(?:_(\d+))?((?:_[A-Za-z][^/]*)?)", name)
     config, seed, steps, tail = (match.group(1), int(match.group(2)), match.group(3), match.group(4)) if match else (name, 0, None, "")
     suffixes = ([_steps_suffix(steps)] if steps else []) + ([_slug(tail.replace("_", "-"))] if tail else [])
     config = "-".join([_slug(config.replace("_", "-"))] + suffixes)

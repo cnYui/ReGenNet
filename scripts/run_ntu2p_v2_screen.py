@@ -799,10 +799,14 @@ def main():
     if not opts.dry_run:
         # 汇总覆盖同一 step 数下所有已完成的配置（Stage 1 与 Stage 2 同为 5000 step，合在一张表里）。
         prefix = _RUN_PREFIX[0] + "_"
-        known = sorted({entry[len(prefix):].rsplit("_s", 1)[0] for entry in legacy_listdir(opts.save_root)
-                        if entry.startswith(prefix) and entry.endswith("_{}".format(steps))})
-        ordered = list(OrderedDict.fromkeys([CONTROL] + configs + known))
+        known = {entry[len(prefix):].rsplit("_s", 1)[0] for entry in legacy_listdir(opts.save_root)
+                 if entry.startswith(prefix) and entry.endswith("_{}".format(steps))}
         filename = "summary" if steps == SCREEN_STEPS else "summary_{}".format(steps)
+        # 迁移后新训的 run 落在 runs/ 下、不在映射表里，按旧名列不出来：由上次汇总表补上它们的配置
+        previous = legacy_join(opts.summary_dir, filename + ".json")
+        if os.path.exists(previous):
+            known.update(row["config"] for row in _load(previous)["rows"])
+        ordered = list(OrderedDict.fromkeys([CONTROL] + configs + sorted(known)))
         write_summary(collect(ordered, opts.seeds, steps, opts.save_root), steps, opts.seeds, opts.summary_dir, filename)
     if failures:
         _say("{} 个 run 失败：{}".format(len(failures), failures))

@@ -7,6 +7,7 @@ import h5py
 import torch
 
 from utils.rotation_conversions import rotation_6d_to_matrix
+from utils.paths import resolve_legacy
 
 
 NUM_PERSONS = 2
@@ -311,7 +312,7 @@ def compute_forecasting_normalizer(
 
 
 def load_forecasting_normalizer(path):
-    pt_path = _normalizer_pt_path(path)
+    pt_path = resolve_legacy(_normalizer_pt_path(path))  # checkpoint 里记录的是迁移前路径，拼出文件名后再解析
     state = torch.load(str(pt_path), map_location="cpu")
     return ForecastingNormalizer(
         state["mean"],
