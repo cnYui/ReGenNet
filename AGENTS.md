@@ -28,7 +28,7 @@
 - **跨 run 的内容**放 `experiments/<YYYYMMDD>_<名称>/`：汇总、对比、诊断、页面。它的 `README.md` 列出用到的 run 和对应文档。
 - **数据**在 `data/`（`caches/`、`manifests/`、`folds/`、`banks/`），只读；新数据放对应子目录并在 `utils/paths.py` 里加常量。
 - **索引**：新增 run 或实验后，在 `runs/INDEX.md` 或 `experiments/INDEX.md` 追加一行。
-- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧路径由 `utils/paths.py` 的 `resolve_legacy` 按逐文件映射表解析：入口脚本自动解析命令行参数，checkpoint、manifest、缓存与残差库的加载函数也会解析其中记录的旧路径；比较新旧两种写法的路径用 `same_path`。内容迁到多个新位置的旧目录（`save/forecasting/<数据集>`、`results/.../ntu2p_trackb` 等）不能整体解析，命令行参数里也保持旧写法；要先拼出完整旧路径再解析（`legacy_join`、`LegacyPath(目录) / 名称`、`legacy_glob`）。映射表 `docs/ai/context/20261130-102000-workspace-reorganization-mapping-regennet.csv` 被代码依赖，须长期保留。不要恢复旧目录。
+- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧路径由 `utils/paths.py` 的 `resolve_legacy` 按逐文件映射表解析：入口脚本自动解析命令行参数，checkpoint、manifest、缓存与残差库的加载函数也会解析其中记录的旧路径；比较新旧两种写法的路径用 `same_path`。内容迁到多个新位置的旧目录（`save/forecasting/<数据集>`、`results/.../ntu2p_trackb` 等）不能整体解析：命令行参数里的旧根目录保持旧写法，其它分散目录得到 `LegacyStr`（取值为新文件落点，`legacy_text` 保留旧写法；经 `os.path.join` 会丢失旧写法，拼子路径前先 `legacy_text()`）；要先拼出完整旧路径再解析（`legacy_join`、`LegacyPath(目录) / 名称`、`legacy_glob`）。映射表 `docs/ai/context/20261130-102000-workspace-reorganization-mapping-regennet.csv` 被代码依赖，须长期保留。不要恢复旧目录。
 - **冒烟测试和调试输出**不建 run，放会话临时目录。
 - **入库**：只跟踪 `runs/*/README.md`、`experiments/*/README.md` 与两个 `INDEX.md`；`data/` 与其余产物不入库。
 - **删除、移动或改名 `runs/`、`experiments/` 下已有内容，须先得到用户确认。**

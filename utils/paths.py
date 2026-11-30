@@ -255,6 +255,12 @@ class LegacyStr(str):
         return obj
 
 
+def legacy_text(path):
+    """路径的旧写法：LegacyStr、LegacyPath 取其 legacy_text，其它原样。LegacyStr 经 os.path.join 会变回普通 str、丢掉旧写法，
+    所以要在分散目录下拼子路径时先取旧写法再拼（`os.path.join(legacy_text(opts.results_root), ...)`）。"""
+    return getattr(path, "legacy_text", None) or str(path)
+
+
 def _legacy_rel(value):
     """命令行值 -> 相对仓库根的旧路径；不是旧路径返回 None（绝对路径也认）。"""
     text = os.path.normpath(str(value))
@@ -270,7 +276,7 @@ def _resolve_arg(value):
         rel = _legacy_rel(value)
         location = _new_location(rel)
         # 旧根目录（如 --save_root）没有单一落位处，保持旧写法；其它分散目录取新文件的落点，并带上旧写法
-        return LegacyStr(location, rel) if location else value
+        return LegacyStr(location, rel) if location else rel
 
 
 def resolve_legacy_args(args):

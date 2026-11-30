@@ -26,7 +26,7 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from eval.eval_ntu2p_v2 import DEFAULT_BASELINE
 from model.forecasting_ntu2p_resdiff import DEFAULT_NFE
 from utils.ntu2p_probabilistic_metrics import SSR_PARTS, envelope_at
-from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
+from utils.paths import legacy_join, legacy_text, resolve_legacy, resolve_legacy_args
 
 
 # 旧目录下的 run、折、残差库与评价迁到了 runs/、data/、experiments/ 多处：根目录保留旧写法，拼出完整路径后再解析
@@ -113,7 +113,7 @@ class Paths(object):
     def __init__(self, opts):
         self.opts = opts
         self.protocol = PROTOCOLS[opts.protocol]
-        self._dir = os.path.join(opts.results_root, opts.protocol)
+        self._dir = os.path.join(legacy_text(opts.results_root), opts.protocol)  # 先取旧写法再拼，才能逐文件解析
         self.folds = legacy_join(self._dir, "folds")
 
     def at(self, *parts):
