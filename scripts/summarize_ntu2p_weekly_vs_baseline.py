@@ -23,7 +23,7 @@ import torch
 
 from eval.analyze_ntu2p_naturalness import NTU2P_ACTION_NAMES
 from utils.ntu2p_naturalness import PELVIS
-from utils.paths import resolve_legacy_args
+from utils.paths import legacy_join, legacy_listdir, resolve_legacy_args
 
 FPS = 20.0  # 50 帧 = 2.5 s（与既有文档 horizon 口径一致）
 BOOTSTRAP_ROUNDS = 10000
@@ -112,9 +112,10 @@ def load_runs(eval_dir):
     for key, _, prefix in MILESTONES:
         if prefix is None:
             continue
-        files = sorted(name for name in os.listdir(eval_dir) if name.startswith(prefix + "_s") and name.endswith("_test.json"))
+        # 旧评价目录的文件迁到了各 run 的 eval/：列举与读取都按完整旧路径解析
+        files = sorted(name for name in legacy_listdir(eval_dir) if name.startswith(prefix + "_s") and name.endswith("_test.json"))
         # 前缀 "ema_s" 不会误匹配 "...": 文件名形如 ema_s0_test.json
-        runs[key] = [json.load(open(os.path.join(eval_dir, name))) for name in files]
+        runs[key] = [json.load(open(legacy_join(eval_dir, name))) for name in files]
         runs[key + "_files"] = files
     return runs
 

@@ -640,9 +640,10 @@ def _checkpoint_num_params(path):
 
 def _resolve_run_from_manifest(run, protocol):
     resolved = OrderedDict()
-    run_dir = run.get("run_dir")
+    # 历史 aggregate manifest 记录的是迁移前路径
+    run_dir = run.get("run_dir") and str(resolve_legacy(run["run_dir"]))
     split = protocol.get("split", "test")
-    metrics_path = run.get("metrics_path")
+    metrics_path = run.get("metrics_path") and str(resolve_legacy(run["metrics_path"]))
     if metrics_path is None:
         if run_dir is None:
             raise ValueError("manifest run 缺少 metrics_path 或 run_dir")
@@ -658,7 +659,7 @@ def _resolve_run_from_manifest(run, protocol):
     _assert_metrics_finite(metrics)
 
     args_data = _maybe_read_args(run_dir)
-    checkpoint = run.get("checkpoint")
+    checkpoint = run.get("checkpoint") and str(resolve_legacy(run["checkpoint"]))
     if checkpoint is None and run_dir is not None:
         checkpoint_step = run.get("checkpoint_step", args_data.get("num_steps"))
         if checkpoint_step is not None:

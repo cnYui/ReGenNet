@@ -96,6 +96,9 @@ def _split_rows(seed_results, reference_results, label="final"):
 
 
 def _write_final(tables, summary_dir=SUMMARY_DIR):
+    if not tables:  # 权重已删时评不出任何表，不能用空表覆盖历史 final.json
+        _log("skip final table: nothing evaluated")
+        return
     os.makedirs(summary_dir, exist_ok=True)
     with open(os.path.join(summary_dir, "final.json"), "w") as handle:
         json.dump(tables, handle, indent=2, ensure_ascii=False)
