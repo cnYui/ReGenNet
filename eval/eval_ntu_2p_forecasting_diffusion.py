@@ -30,6 +30,7 @@ from utils.ntu_smplx_2p_xyz import (
     interaction_pair_distances,
     masked_contact_l1,
 )
+from utils.paths import resolve_legacy_args
 
 
 NTU2P_DIFFUSION_METRIC_KEYS = (
@@ -682,7 +683,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     if args.obs_len + args.pred_len != args.window_len:
         raise ValueError("obs_len + pred_len 必须等于 window_len")
     evaluate_ntu2p_forecasting_diffusion(args)

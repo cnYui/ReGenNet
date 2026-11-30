@@ -16,8 +16,9 @@ from scripts.run_ntu2p_articulation_stage1 import _checkpoints, _evaluate, _log,
 from scripts.run_ntu2p_articulation_stage2 import _row
 from scripts.run_ntu2p_articulation_stage3 import _save_dir, _train
 from scripts.run_ntu2p_final_10k import CONFIG, _evaluate_test, _split_rows, _write_final
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_lr_ema"
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_lr_ema"))
 STEPS = 10000
 SEEDS = (0, 1, 2)
 EMA = ["--ema_decay", "0.999"]
@@ -162,7 +163,7 @@ def main():
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--test_variant", choices=[v for v in VARIANTS if v != "const-raw"], default=None,
                         help="判断完成后单独调用：只评估选中变体的 test 终点")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     if args.test_variant:
         _run_test(args.test_variant)
         return

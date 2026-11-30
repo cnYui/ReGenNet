@@ -70,6 +70,7 @@ from utils.ntu2p_probabilistic_metrics import (
 )
 from utils.ntu2p_residual_codec import ResidualCodec, codec_frames, condition_features, glitch_mask, repeat_frames
 from utils.ntu_smplx_2p_xyz import articulation_ratios, compute_ntu_articulation_metrics, compute_ntu_xyz_metrics, copy_last_xyz
+from utils.paths import resolve_legacy_args
 
 
 DEFAULT_SETTINGS = "F:1.0,F:0.8,R:1.0,R:0.8,R:0.6,R:0.4"
@@ -710,4 +711,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    evaluate(build_arg_parser().parse_args())
+    evaluate(resolve_legacy_args(build_arg_parser().parse_args()))

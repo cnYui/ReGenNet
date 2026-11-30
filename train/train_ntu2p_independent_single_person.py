@@ -19,6 +19,7 @@ from model.forecasting_ntu_xyz import NTULabelXYZTransformer, count_parameters
 from model.rotation2xyz import Rotation2xyz_x
 from utils.fixseed import fixseed
 from utils.ntu_2p_rot6d import ntu_2p_rot6d_to_xyz
+from utils.paths import resolve_legacy_args
 
 
 def _write_json(path, value):
@@ -268,4 +269,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

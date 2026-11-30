@@ -21,6 +21,7 @@ from train.train_ntu2p_v2 import _device
 from utils.ntu2p_contact_graph import contact_metrics
 from utils.ntu2p_interaction_timing import interaction_timing_block
 from utils.ntu_smplx_2p_xyz import articulation_ratios, compute_ntu_articulation_metrics, compute_ntu_xyz_metrics, copy_last_xyz
+from utils.paths import resolve_legacy_args
 
 
 SUMMARY_NATURAL = ("jerk_body", "foot_penetration_ratio", "slide_frame_ratio", "step_count", "gait_sep_corr_f01_10",
@@ -139,4 +140,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    evaluate(build_arg_parser().parse_args())
+    evaluate(resolve_legacy_args(build_arg_parser().parse_args()))

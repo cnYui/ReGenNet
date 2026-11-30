@@ -6,6 +6,7 @@ from collections import OrderedDict
 from datetime import datetime
 
 import torch
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -176,7 +177,7 @@ def build_arg_parser():
 
 
 def main():
-    split_cache(build_arg_parser().parse_args())
+    split_cache(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ import torch
 from utils.ntu2p_canonical import estimate_up, horizontal
 from utils.ntu2p_contact_graph import hand_body_distances
 from utils.ntu2p_naturalness import NTU2P_FPS, smooth_time
+from utils.paths import resolve_legacy_args
 
 
 def load_candidates(directory, seed):
@@ -138,4 +139,4 @@ if __name__ == "__main__":
     parser.add_argument("--model_seed", type=int, default=0)
     parser.add_argument("--seed", type=int, default=2718)
     parser.add_argument("--bootstrap_replicates", type=int, default=3000)
-    main(parser.parse_args())
+    main(resolve_legacy_args(parser.parse_args()))

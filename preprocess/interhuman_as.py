@@ -13,6 +13,7 @@ import torch
 
 sys.path.append("./")
 import utils.rotation_conversions as geometry
+from utils.paths import resolve_legacy_args
 
 
 SPLITS = ("train", "val", "test")
@@ -38,7 +39,7 @@ def parse_args():
         action="store_true",
         help="Overwrite existing output files.",
     )
-    return parser.parse_args()
+    return resolve_legacy_args(parser.parse_args())
 
 
 def read_split_ids(split_dir, split):

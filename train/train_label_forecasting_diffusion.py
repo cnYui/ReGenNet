@@ -17,6 +17,7 @@ from diffusion.resample import create_named_schedule_sampler
 from diffusion.respace import SpacedDiffusion, space_timesteps
 from model.forecasting_cmdm import ForecastingCMDMDecoder, count_parameters
 from utils.fixseed import fixseed
+from utils.paths import resolve_legacy_args
 
 
 MODEL_TYPE = "forecasting_cmdm_decoder"
@@ -609,7 +610,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_training(args)
 
 

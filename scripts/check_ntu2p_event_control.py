@@ -16,14 +16,13 @@ from utils.ntu2p_event_control import event_control_from_prior, observed_continu
 from utils.ntu2p_kinematic_projection import SkeletonProjector, smplx_rest_joints
 from utils.ntu2p_naturalness import SMPLX_PARENTS, aggregate_stats, compute_naturalness_stats, estimate_scene_frame
 from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_ROOT = "results/forecasting/ntu120_label/ntu2p_graphdiff_research/event_control"
-DEFAULT_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-DEFAULT_ARRAYS = "results/forecasting/ntu120_label/ntu2p_v2subj_screen/review_fd2/val_arrays_s0.pt"
-
-
+DEFAULT_ROOT = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_graphdiff_research/event_control"))
+DEFAULT_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
+DEFAULT_ARRAYS = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_v2subj_screen/review_fd2/val_arrays_s0.pt"))
 def _axes(dtype=torch.float64):
     up = torch.tensor(NTU2P_DATASET_UP, dtype=dtype)
     up = up / up.norm()
@@ -276,7 +275,7 @@ def main():
     parser.add_argument("--manifest_path", default=DEFAULT_MANIFEST)
     parser.add_argument("--arrays", default=DEFAULT_ARRAYS)
     parser.add_argument("--structural_only", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     torch.set_num_threads(2)
     root = Path(args.output_dir)
     root.mkdir(parents=True, exist_ok=True)

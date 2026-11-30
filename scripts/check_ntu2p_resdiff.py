@@ -24,16 +24,17 @@ import torch
 
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR, NTU2PXYZSeqCache, eval_windows
 from scripts.run_ntu2p_trackb import MAIN_CONFIG  # 与驱动同一主线（第 2 批后为 FD2）
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 SECTIONS = ("codec", "apply_equivalence", "denoiser", "sampling", "metrics", "folds", "bank_smoke", "train_smoke", "eval_smoke", "driver")
 PYTHON = sys.executable
-SUBJVAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-SUBJVAL_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
-SUBJVAL_BASELINE = "save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt"
-ORIGINAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
+SUBJVAL_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
+SUBJVAL_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
+SUBJVAL_BASELINE = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt"))
+ORIGINAL_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
 ORIGINAL_V2 = "save/forecasting/ntu120_label/ntu2p_v2_{}_s{{}}_10000/ema/model000010000.pt".format(MAIN_CONFIG)
 SUBJVAL_V2 = "save/forecasting/ntu120_label/ntu2p_v2subj_{}_s{{}}_10000/ema/model000010000.pt".format(MAIN_CONFIG)
-ORIGINAL_A0 = "save/forecasting/ntu120_label/ntu2p_v2_A0_s0_10000/ema/model000010000.pt"
+ORIGINAL_A0 = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_v2_A0_s0_10000/ema/model000010000.pt"))
 FINGERTIPS = ((20, (27, 30, 33, 36, 39)), (21, (42, 45, 48, 51, 54)))
 
 
@@ -835,7 +836,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scratch_dir", required=True)
     parser.add_argument("--only", default=None, help="逗号分隔的节名")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     torch.set_num_threads(2)
     os.makedirs(args.scratch_dir, exist_ok=True)
     sections = [s.strip() for s in args.only.split(",")] if args.only else list(SECTIONS)

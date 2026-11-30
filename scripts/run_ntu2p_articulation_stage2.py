@@ -9,9 +9,9 @@ import os
 from collections import OrderedDict
 
 from scripts.run_ntu2p_articulation_stage1 import CONTROL, SAVE_ROOT, _evaluate, _log, _train, _write_summary
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_articulation_stage2"
-
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage2"))
 # Stage 1 结论：局部姿态速度损失给出最佳 L2、饱和 ramp 是唯一弱有效的结构因子；两者作为 Stage 2 公共底座。
 COMBO = [
     "--loss_scale_normalize",
@@ -63,7 +63,7 @@ def main():
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--skip_control", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     rows = []
     if not args.skip_control:

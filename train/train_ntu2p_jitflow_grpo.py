@@ -40,6 +40,7 @@ from utils.ntu2p_contact_graph import hand_body_distances
 from utils.ntu2p_interaction_timing import anticipation_excess
 from utils.ntu2p_kinematic_projection import FOOT_JOINTS, observed_ground
 from utils.ntu2p_naturalness import NTU2P_FPS
+from utils.paths import resolve_legacy_args
 
 
 REWARD_SETS = OrderedDict([("A", OrderedDict(acc=1.0)), ("F", OrderedDict(acc=1.0, rel=0.5, ant=0.5, phys=0.25))])
@@ -256,4 +257,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

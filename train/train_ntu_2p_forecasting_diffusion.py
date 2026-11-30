@@ -31,6 +31,7 @@ from utils.ntu_2p_rot6d import (
     NTU_2P_ROT6D_FEATS,
     interaction_loss,
 )
+from utils.paths import resolve_legacy_args
 
 
 DATASET = "ntu120_2p"
@@ -614,7 +615,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_training(args)
 
 

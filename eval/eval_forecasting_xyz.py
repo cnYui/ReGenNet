@@ -12,6 +12,7 @@ from model.forecasting_somoformer import ensure_xyz_prediction_shape
 from model.forecasting_xyz import create_xyz_forecasting_model_from_config
 from model.rotation2xyz import Rotation2xyz
 from utils.forecasting_xyz import XYZ_METRIC_KEYS, active_to_xyz, compute_xyz_metrics
+from utils.paths import resolve_legacy_args
 
 
 EXPECTED_LENGTHS = {
@@ -311,7 +312,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     if args.dataset != "interhuman":
         raise ValueError("P7.1 xyz eval 只支持 interhuman dataset")
     if args.obs_len + args.pred_len != args.window_len:

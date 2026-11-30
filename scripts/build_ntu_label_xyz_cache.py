@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 from data_loaders.forecasting import NTULabelForecastDataset, ntu_label_forecasting_collate
 from model.rotation2xyz import Rotation2xyz_x
 from utils.ntu_smplx_2p_xyz import ntu_rotvec_2p_to_xyz
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -97,7 +98,7 @@ def build_arg_parser():
 
 
 def main():
-    build_cache(build_arg_parser().parse_args())
+    build_cache(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

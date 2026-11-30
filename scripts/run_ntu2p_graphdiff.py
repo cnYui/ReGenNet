@@ -8,11 +8,12 @@ import statistics
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.paths import LegacyPath, resolve_legacy_args
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = Path("results/forecasting/ntu120_label")
-SAVE = Path("save/forecasting/ntu120_label")
+BASE = LegacyPath("results/forecasting/ntu120_label")
+SAVE = LegacyPath("save/forecasting/ntu120_label")
 PROTOCOLS = {
     "subjval": dict(manifest=str(BASE / "ntu2p_subjval/manifest_subjval_seed0.json"),
                     cache=str(BASE / "ntu2p_xyz_seq_cache_subjval"),
@@ -175,4 +176,4 @@ if __name__ == "__main__":
     parser.add_argument("--tag", default="screen5000")
     parser.add_argument("--split", choices=("val", "test"), default="val")
     parser.add_argument("--selection_path")
-    main(parser.parse_args())
+    main(resolve_legacy_args(parser.parse_args()))

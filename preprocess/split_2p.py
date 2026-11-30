@@ -3,6 +3,7 @@ import argparse
 import itertools
 import h5py
 import numpy as np
+from utils.paths import resolve_legacy_args
 
 training_subjects = [1, 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 25, 27, 28,
                      31, 34, 35,38, 45, 46, 47, 49, 50, 52, 53, 54, 55, 56, 57,
@@ -13,7 +14,7 @@ training_cameras = [2, 3]
 parser = argparse.ArgumentParser()
 parser.add_argument('-d', '--data_path', default='dataset/ntu120/smplx/unconditioned/ntu_2p_smplx.h5')
 parser.add_argument('-o', '--out_path', default='dataset/ntu120/smplx/unconditioned/')
-arg = parser.parse_args()
+arg = resolve_legacy_args(parser.parse_args())
 
 selected_class = list(range(50, 61)) + list(range(106, 121)) # 2p
 

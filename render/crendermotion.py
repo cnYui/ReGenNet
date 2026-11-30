@@ -9,6 +9,7 @@ import utils.rotation_conversions as geometry
 from utils.misc import to_torch
 from model.rotation2xyz import Rotation2xyz, Rotation2xyz_x
 from scipy.ndimage import gaussian_filter1d
+from utils.paths import resolve_legacy_args
 
 def get_rotation(theta=np.pi/3):
     axis = torch.tensor([0, 1, 0], dtype=torch.float)
@@ -99,7 +100,7 @@ def main():
                        help="Use mdm mode for interactive motion generation or cmdm for conditional motion generation")
     parser.add_argument("--body_model", default='smpl', choices=['smpl', 'smplx'], type=str,
                        help="Use SMPL model or SMPl-X model.")
-    opt = parser.parse_args()
+    opt = resolve_legacy_args(parser.parse_args())
     data_path = opt.data_path
     num_person = int(opt.num_person)
 

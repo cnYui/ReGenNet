@@ -21,9 +21,10 @@ from data_loaders.forecasting.ntu2p_retrieval_bank import (
     NTU2PRetrievalBank,
 )
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR, NTU2PXYZSeqCache
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
 BANK_FILE = "train_retrieval_bank.pt"
 
 
@@ -38,7 +39,7 @@ def parse_args():
     parser.add_argument("--tau_k", type=int, default=DEFAULT_K, help="τ 初值取 train 查询 top-k 距离中位数的 k")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--num_threads", type=int, default=3)
-    return parser.parse_args()
+    return resolve_legacy_args(parser.parse_args())
 
 
 def per_action_summary(bank):

@@ -6,9 +6,10 @@ import torch
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache
 from utils.ntu_smplx_2p_xyz import dct_matrix
 from utils.ntu2p_contact_graph import _event_state, PUSHING_ACTION
+from utils.paths import resolve_legacy
 
-CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
-MAN = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
+CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
+MAN = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
 OBS, PRED = 10, 50
 D = dct_matrix(OBS + PRED).double()
 ramp = (torch.arange(PRED, dtype=torch.float64) / 5.0).clamp(max=1.0)

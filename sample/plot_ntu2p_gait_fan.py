@@ -21,6 +21,7 @@ import torch
 from utils.ntu2p_canonical import estimate_up, horizontal
 from utils.ntu2p_naturalness import GAIT_LEAD_DEVIATION, L_ANKLE, PELVIS, R_ANKLE
 from utils.ntu2p_probabilistic_metrics import person_groups
+from utils.paths import resolve_legacy_args
 
 
 COLORS = {"GT": "#111111", "v2": "#1F5FD0", "F": "#8C8C8C", "R": "#F28C28"}
@@ -139,4 +140,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    main(build_arg_parser().parse_args())
+    main(resolve_legacy_args(build_arg_parser().parse_args()))

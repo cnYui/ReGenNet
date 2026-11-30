@@ -39,6 +39,7 @@ from utils.ntu2p_canonical import estimate_up
 from utils.ntu2p_kinematic_projection import SkeletonProjector, foot_skate_loss
 from utils.ntu2p_naturalness import BODY_PARTS
 from utils.ntu2p_residual_codec import OBS_LEN, PRED_LEN, ResidualCodec, codec_frames
+from utils.paths import resolve_legacy_args
 
 
 WINDOW_LEN = OBS_LEN + PRED_LEN
@@ -306,4 +307,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

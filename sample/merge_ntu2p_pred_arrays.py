@@ -14,6 +14,7 @@ import argparse
 from collections import OrderedDict
 
 import torch
+from utils.paths import resolve_legacy_args
 
 
 def _sample_ids(data):
@@ -50,7 +51,7 @@ def main():
     parser.add_argument("--input", action="append", required=True, help="名称=路径，可重复；首个为主方法")
     parser.add_argument("--output", required=True)
     parser.add_argument("--method_key", default="model")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     inputs = []
     for item in args.input:
         if "=" not in item:

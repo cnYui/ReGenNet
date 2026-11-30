@@ -21,6 +21,7 @@ from model.forecasting_xyz import (
 from model.rotation2xyz import Rotation2xyz
 from utils.fixseed import fixseed
 from utils.forecasting_xyz import active_to_xyz
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -381,7 +382,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     args.grad_accum_steps = max(1, int(args.grad_accum_steps))
     run_training(args)
 

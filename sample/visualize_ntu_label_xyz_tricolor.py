@@ -14,6 +14,7 @@ from matplotlib.lines import Line2D
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 import numpy as np
 import torch
+from utils.paths import resolve_legacy_args
 
 
 COLORS = OrderedDict(
@@ -387,7 +388,7 @@ def build_arg_parser():
 
 
 def main():
-    run_visualization(build_arg_parser().parse_args())
+    run_visualization(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

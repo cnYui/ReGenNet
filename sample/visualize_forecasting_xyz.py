@@ -23,6 +23,7 @@ from model.forecasting_xyz import create_xyz_forecasting_model_from_config
 from model.rotation2xyz import Rotation2xyz
 from utils.fixseed import fixseed
 from utils.forecasting_xyz import XYZ_METRIC_KEYS, active_to_xyz, compute_xyz_metrics
+from utils.paths import resolve_legacy_args
 
 
 SMPL24_CHAINS = (
@@ -496,7 +497,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_visualization(args)
 
 

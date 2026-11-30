@@ -19,10 +19,11 @@ from data_loaders.forecasting.ntu_2p_diffusion import (
     manifest_payload_hash,
 )
 from data_loaders.forecasting.ntu_label import NUM_ACTIONS
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_SOURCE = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-DEFAULT_OUTPUT = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
+DEFAULT_SOURCE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
+DEFAULT_OUTPUT = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
 # P008 占池 17%：留出它会让训练集骤减，且它在 test 中无对应的超大受试者。
 DEFAULT_EXCLUDE = (8,)
 # NTU60 部分为 setup S001–S017；test 与池子在这一比例上差异最大（0.555 vs 0.789）。
@@ -165,4 +166,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    build(build_arg_parser().parse_args())
+    build(resolve_legacy_args(build_arg_parser().parse_args()))

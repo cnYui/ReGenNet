@@ -24,6 +24,7 @@ from data_loaders.forecasting.ntu_2p_diffusion import (
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, cache_file_path
 from data_loaders.forecasting.ntu_label import NUM_ACTIONS
 from scripts.build_ntu2p_subject_holdout_manifest import performer
+from utils.paths import resolve_legacy_args
 
 
 WINDOW_LEN = 60
@@ -219,4 +220,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    build(build_arg_parser().parse_args())
+    build(resolve_legacy_args(build_arg_parser().parse_args()))

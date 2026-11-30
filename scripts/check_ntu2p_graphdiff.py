@@ -16,13 +16,14 @@ import tempfile
 from unittest import mock
 
 import torch
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-DEFAULT_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
+DEFAULT_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
 DEFAULT_PRIOR = (
     "save/forecasting/ntu120_label/"
     "ntu2p_v2subj_A6-F-A5f0.05-A4-GH0.5-FD2_s0_10000/ema/model000010000.pt"
@@ -294,7 +295,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     os.chdir(REPO_ROOT)
     selected = args.only.split(",")
     if any(name not in SECTIONS for name in selected) or args.batch_size < 2:

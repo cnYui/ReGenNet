@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 from model.rotation2xyz import Rotation2xyz_x
+from utils.paths import resolve_legacy_args
 
 
 COLORS = OrderedDict(
@@ -457,7 +458,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_visualization(args)
 
 

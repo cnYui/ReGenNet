@@ -11,6 +11,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 from scripts.run_ntu2p_jitflow import BASE, decide
+from utils.paths import resolve_legacy_args
 
 
 NUMERIC_SKIP = ("decision",)
@@ -21,7 +22,7 @@ def main():
     parser.add_argument("--protocol", default="subjval")
     parser.add_argument("--tags", nargs="+", required=True, help="每个 seed 一个 tag，例如 rep10000_s0 rep10000_s1 rep10000_s2")
     parser.add_argument("--output", required=True)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     per_seed = [json.loads((BASE / "ntu2p_jitflow" / opts.protocol / tag / "summary.json").read_text())["rows"] for tag in opts.tags]
     names = [name for name in per_seed[0] if all(name in rows for rows in per_seed)]
     mean_rows, std_rows = OrderedDict(), OrderedDict()

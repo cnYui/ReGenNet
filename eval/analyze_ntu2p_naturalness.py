@@ -37,6 +37,7 @@ from utils.ntu2p_naturalness import (
     per_sample_values,
     to_scene_coords,
 )
+from utils.paths import resolve_legacy_args
 
 NTU2P_ACTION_NAMES = (
     "punching/slapping", "kicking", "pushing", "pat on back", "point finger", "hugging",
@@ -381,4 +382,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    analyze(build_arg_parser().parse_args())
+    analyze(resolve_legacy_args(build_arg_parser().parse_args()))

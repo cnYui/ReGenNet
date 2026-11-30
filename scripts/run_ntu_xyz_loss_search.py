@@ -5,6 +5,7 @@ import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime
+from utils.paths import resolve_legacy_args
 
 
 LOSS_KEYS = (
@@ -533,7 +534,7 @@ def build_arg_parser():
 
 
 def main():
-    run_search(build_arg_parser().parse_args())
+    run_search(resolve_legacy_args(build_arg_parser().parse_args()))
 
 
 if __name__ == "__main__":

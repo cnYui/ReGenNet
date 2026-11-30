@@ -23,17 +23,16 @@ from model.forecasting_ntu2p_graphdiff import NTU2PContactGraphDiffusion, load_n
 from model.forecasting_ntu2p_v2 import load_ntu2p_model_checkpoint
 from train import train_ntu2p_graphdiff as trainer
 from utils.ntu2p_residual_codec import ResidualCodec
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-DEFAULT_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
+DEFAULT_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))
 DEFAULT_PRIOR = ("save/forecasting/ntu120_label/"
                  "ntu2p_v2subj_A6-F-A5f0.05-A4-GH0.5-FD2_s0_10000/ema/model000010000.pt")
 DEFAULT_BASE = ("save/forecasting/ntu120_label/"
                 "ntu2p_independent_single_person_o10_p50_subjval_s0_5000/model000005000.pt")
-DEFAULT_SNAPSHOT = "results/forecasting/ntu120_label/ntu2p_graphdiff/finetune_legacy_snapshot_20261014-133324.pt"
-
-
+DEFAULT_SNAPSHOT = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_graphdiff/finetune_legacy_snapshot_20261014-133324.pt"))
 def record(checks, label, passed, **details):
     checks.append(dict(label=label, passed=bool(passed), details=details))
     print("[{}] {} {}".format("通过" if passed else "失败", label, details), flush=True)
@@ -210,7 +209,7 @@ def main():
     parser.add_argument("--cache_dir", default=DEFAULT_CACHE)
     parser.add_argument("--legacy_snapshot", default=DEFAULT_SNAPSHOT)
     parser.add_argument("--output_json", required=True)
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     os.chdir(ROOT)
     output = Path(args.output_json)
     if output.exists():

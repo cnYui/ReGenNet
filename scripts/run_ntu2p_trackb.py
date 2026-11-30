@@ -26,10 +26,11 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from eval.eval_ntu2p_v2 import DEFAULT_BASELINE
 from model.forecasting_ntu2p_resdiff import DEFAULT_NFE
 from utils.ntu2p_probabilistic_metrics import SSR_PARTS, envelope_at
+from utils.paths import resolve_legacy
 
 
-SAVE_ROOT = "save/forecasting/ntu120_label"
-RESULTS_ROOT = "results/forecasting/ntu120_label/ntu2p_trackb"
+SAVE_ROOT = str(resolve_legacy("save/forecasting/ntu120_label"))
+RESULTS_ROOT = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_trackb"))
 # 第 2 批采纳手指损失去重 FD2 后的主线（docs/ai/context/20260926-165932-ntu2p-finger-dedup-result.md）；FD2 只改训练损失的关节子集，
 # 结构与前向不变。summary 记录它，原协议核对一致，避免在一个底座上选定的设置被冻结给另一个底座。
 MAIN_CONFIG = "A6-F-A5f0.05-A4-GH0.5-FD2"

@@ -35,6 +35,7 @@ from utils.ntu_2p_rot6d import (
     ntu_2p_rot6d_to_xyz,
     split_ntu_2p_rot6d,
 )
+from utils.paths import resolve_legacy_args
 
 
 DEFAULT_TRAIN_H5 = "dataset/ntu120/smplx/conditioned/xsub.train.h5"
@@ -419,7 +420,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     run_gates(args)
 
 

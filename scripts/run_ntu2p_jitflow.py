@@ -15,11 +15,12 @@ import threading
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from utils.paths import LegacyPath, resolve_legacy_args
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = Path("results/forecasting/ntu120_label")
-SAVE = Path("save/forecasting/ntu120_label")
+BASE = LegacyPath("results/forecasting/ntu120_label")
+SAVE = LegacyPath("save/forecasting/ntu120_label")
 PYTHON = sys.executable
 PROTOCOLS = {
     "subjval": dict(manifest=str(BASE / "ntu2p_subjval/manifest_subjval_seed0.json"),
@@ -269,7 +270,7 @@ def main():
     parser.add_argument("--rl_iters", type=int, default=1500, help="第 2 阶段 GRPO 迭代数（候选名形如 J2-RLF）")
     parser.add_argument("--run_suffix", default="", help="流候选 run 名后缀（如 -tmix）")
     parser.add_argument("--flow_args", default="", help="追加给全部流候选训练的参数，一个字符串（如 --flow_args='--t_uniform_mix 0.5'）")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     opts.flow_args = opts.flow_args.split()
     out = BASE / "ntu2p_jitflow" / opts.protocol / opts.tag
     out.mkdir(parents=True, exist_ok=True)

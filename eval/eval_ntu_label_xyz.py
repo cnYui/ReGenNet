@@ -22,6 +22,7 @@ from utils.ntu_smplx_2p_xyz import (
     copy_last_xyz,
     ntu_rotvec_2p_to_xyz,
 )
+from utils.paths import resolve_legacy_args
 
 
 def _utc_now():
@@ -398,7 +399,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     if args.obs_len + args.pred_len != args.window_len:
         raise ValueError("obs_len + pred_len 必须等于 window_len")
     device = _device()

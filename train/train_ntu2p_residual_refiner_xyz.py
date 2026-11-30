@@ -36,6 +36,7 @@ from utils.ntu_smplx_2p_xyz import (
     root_positions,
     velocity_with_last_obs,
 )
+from utils.paths import resolve_legacy_args
 
 
 DATASET = "ntu120_2p"
@@ -471,4 +472,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

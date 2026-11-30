@@ -19,6 +19,7 @@ from utils.ntu2p_probabilistic_metrics import energy_score, min_ade_curve, apd
 from utils.ntu2p_residual_codec import ResidualCodec, v2_walk
 from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics, copy_last_xyz, compute_ntu_articulation_metrics, articulation_ratios
 from utils.fixseed import fixseed
+from utils.paths import resolve_legacy_args
 
 
 PREREGISTERED_SCOPE = dict(
@@ -197,4 +198,4 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=2718)
     parser.add_argument("--max_samples", type=int, default=-1, help="仅流水线冒烟时限制窗口数，正式评价固定全体")
     parser.add_argument("--export_arrays")
-    run(parser.parse_args())
+    run(resolve_legacy_args(parser.parse_args()))

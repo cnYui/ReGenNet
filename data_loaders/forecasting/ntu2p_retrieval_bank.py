@@ -29,10 +29,11 @@ import torch
 
 from data_loaders.forecasting.ntu_2p_diffusion import DEFAULT_OBS_LEN, DEFAULT_PRED_LEN
 from utils.ntu2p_canonical import canonical_frame, canonicalize
+from utils.paths import resolve_legacy
 
 
 BANK_FORMAT_VERSION = 1
-DEFAULT_BANK_DIR = "results/forecasting/ntu120_label/ntu2p_retrieval_bank"
+DEFAULT_BANK_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_retrieval_bank"))
 DEFAULT_KEY_JOINTS = 22
 DEFAULT_K = 16
 FALLBACK_MODES = ("other_action", "same_performer")

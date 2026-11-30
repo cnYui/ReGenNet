@@ -24,10 +24,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from scripts.run_ntu2p_articulation_stage1 import BASELINE, MANIFEST, _log
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-SAVE_ROOT = "save/forecasting/ntu120_label"
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_v2_screen"
-DEFAULT_RETRIEVAL_BANK = "results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"
+SAVE_ROOT = str(resolve_legacy("save/forecasting/ntu120_label"))
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_v2_screen"))
+DEFAULT_RETRIEVAL_BANK = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"))
 SEEDS = (0, 1, 2)
 SCREEN_STEPS = 5000
 FINAL_STEPS = 10000
@@ -761,7 +762,7 @@ def main():
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--allow_cpu_for_smoke_test", action="store_true", help="仅冒烟测试：透传给训练与评估入口")
     parser.add_argument("--extra_train_args", nargs=argparse.REMAINDER, default=[], help="仅冒烟测试：追加到训练命令末尾")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     _RUN_PREFIX[0] = opts.run_prefix
     # 换划分时汇总必须与原协议分开，否则两个协议的 summary_10000 会互相覆盖。
     if opts.summary_dir is None:

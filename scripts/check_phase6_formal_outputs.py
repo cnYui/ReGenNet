@@ -7,6 +7,7 @@ from collections import OrderedDict
 
 import numpy as np
 import torch
+from utils.paths import resolve_legacy_args
 
 
 MODEL_TYPE = "forecasting_cmdm_decoder"
@@ -235,7 +236,7 @@ def build_arg_parser():
 
 
 def main():
-    args = build_arg_parser().parse_args()
+    args = resolve_legacy_args(build_arg_parser().parse_args())
     sys.exit(run_check(args))
 
 

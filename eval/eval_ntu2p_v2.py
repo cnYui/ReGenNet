@@ -33,11 +33,12 @@ from utils.ntu_smplx_2p_xyz import (
     compute_ntu_xyz_metrics,
     copy_last_xyz,
 )
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-DEFAULT_BASELINE = "save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"
-DEFAULT_RETRIEVAL_BANK = "results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
+DEFAULT_BASELINE = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"))
+DEFAULT_RETRIEVAL_BANK = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"))
 EXTRA_VARIANTS = ("pred_free", "anchor", "posthoc_root_blend", "prior", "endpoint")
 L2_KEYS = ("xyz_mse", "xyz_mae", "mpjpe")
 # 步态相位（utils/ntu2p_naturalness.gait_phase_stats）：步行人左右踝前后分离与 GT 的逐段相关/RMSE、先迈脚准确率。
@@ -426,4 +427,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    evaluate(build_arg_parser().parse_args())
+    evaluate(resolve_legacy_args(build_arg_parser().parse_args()))

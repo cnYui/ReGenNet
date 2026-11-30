@@ -14,6 +14,7 @@ from tqdm import tqdm
 sys.path.append(os.path.join(os.path.dirname(__file__), "src"))
 from smplify import SMPLify3D
 import config
+from utils.paths import resolve_legacy_args
 
 # parsing argmument
 parser = argparse.ArgumentParser()
@@ -37,7 +38,7 @@ parser.add_argument('--save_folder', type=str, default="./demo/demo_results/",
                     help='results save folder')
 parser.add_argument('--files', type=str, default="test_motion.npy",
                     help='files use')
-opt = parser.parse_args()
+opt = resolve_legacy_args(parser.parse_args())
 print(opt)
 
 # ---load predefined something

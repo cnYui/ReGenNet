@@ -15,6 +15,7 @@ from data_loaders.forecasting.ntu_label import (
     ntu_label_forecasting_collate,
     summarize_entries,
 )
+from utils.paths import resolve_legacy_args
 
 
 def _parse_args():
@@ -35,7 +36,7 @@ def _parse_args():
         action="store_true",
         help="只检查首个 batch，不扫描所有 kept samples 的 finite 状态",
     )
-    return parser.parse_args()
+    return resolve_legacy_args(parser.parse_args())
 
 
 def _format_counts(label_counts):

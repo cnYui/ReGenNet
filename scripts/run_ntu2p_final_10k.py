@@ -15,8 +15,9 @@ from collections import OrderedDict
 from scripts.run_ntu2p_articulation_stage1 import MANIFEST, SAVE_ROOT, _evaluate, _log, _run, _write_summary
 from scripts.run_ntu2p_articulation_stage2 import _row
 from scripts.run_ntu2p_articulation_stage3 import _train
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_final_10k"
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_final_10k"))
 CONFIG = "s2_5_dct1_root01"
 PREFIX = "final"
 
@@ -119,7 +120,7 @@ def main():
     parser.add_argument("--seeds", nargs="*", type=int, default=[0, 1, 2])
     parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--dry_run", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     curve_rows = []
     endpoints = {"val": [], "test": []}

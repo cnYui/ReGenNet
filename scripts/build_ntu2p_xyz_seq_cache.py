@@ -24,11 +24,10 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import (
 )
 from model.rotation2xyz import Rotation2xyz_x
 from utils.ntu_2p_rot6d import check_raw_ntu_2p_motion, ntu_2p_rot6d_to_xyz, raw_ntu_2p_to_rot6d
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-
-
+DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"))
 def _utc_now():
     return datetime.utcnow().isoformat() + "Z"
 
@@ -158,4 +157,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    build_cache(build_arg_parser().parse_args())
+    build_cache(resolve_legacy_args(build_arg_parser().parse_args()))

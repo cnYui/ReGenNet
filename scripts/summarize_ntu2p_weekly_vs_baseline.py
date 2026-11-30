@@ -23,6 +23,7 @@ import torch
 
 from eval.analyze_ntu2p_naturalness import NTU2P_ACTION_NAMES
 from utils.ntu2p_naturalness import PELVIS
+from utils.paths import resolve_legacy_args
 
 FPS = 20.0  # 50 帧 = 2.5 s（与既有文档 horizon 口径一致）
 BOOTSTRAP_ROUNDS = 10000
@@ -524,7 +525,7 @@ def main():
     parser.add_argument("--eval_dir", required=True)
     parser.add_argument("--arrays", required=True, help="最新主线 seed 0 的 --export_arrays 输出")
     parser.add_argument("--output_dir", required=True)
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     os.makedirs(args.output_dir, exist_ok=True)
     set_style()
 
