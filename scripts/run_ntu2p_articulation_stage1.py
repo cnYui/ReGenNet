@@ -132,13 +132,13 @@ def _row(run, step, result):
 
 def _write_summary(rows, summary_dir=SUMMARY_DIR):
     path = os.path.join(summary_dir, "summary.json")
-    # 历史 run 的权重已删，重跑时多数 checkpoint 评不出来；行数变少的汇总不能覆盖历史记录
+    # 历史 run 的权重已删，重跑时多数 checkpoint 评不出来；汇总又是逐 run 增量写的：与已有汇总按 (run, step) 合并，
+    # 新结果替换同键旧行，其余历史行保留
     if os.path.exists(path):
         with open(path) as handle:
             previous = json.load(handle)
-        if len(rows) < len(previous):
-            _log("skip summary: {} has {} rows, new table has only {}".format(path, len(previous), len(rows)))
-            return
+        fresh = {(row["run"], row["step"]) for row in rows}
+        rows = [row for row in previous if (row["run"], row["step"]) not in fresh] + list(rows)
     os.makedirs(summary_dir, exist_ok=True)
     with open(path, "w") as handle:
         json.dump(rows, handle, indent=2, ensure_ascii=False)

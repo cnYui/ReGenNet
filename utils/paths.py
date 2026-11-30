@@ -245,20 +245,41 @@ def refuse_existing_run(save_dir):
         raise FileExistsError("{} 已有训练记录，不能覆盖历史 run；新训练请用 run_dir() 建新目录或加区分后缀".format(save_dir))
 
 
+class LegacyStr(str):
+    """整体不可解析的旧目录：取值为它在新布局里放新文件的位置（直接拿来建目录、写文件不会重建旧目录），
+    legacy_text 保留旧写法，legacy_join、legacy_glob、LegacyPath 据此逐个文件解析。"""
+
+    def __new__(cls, value, legacy_text=None):
+        obj = str.__new__(cls, value)
+        obj.legacy_text = legacy_text if legacy_text is not None else str(value)
+        return obj
+
+
+def _legacy_rel(value):
+    """命令行值 -> 相对仓库根的旧路径；不是旧路径返回 None（绝对路径也认）。"""
+    text = os.path.normpath(str(value))
+    if os.path.isabs(text) and text.startswith(str(_REPO) + os.sep):
+        text = os.path.relpath(text, str(_REPO))
+    return text if text.startswith(LEGACY_ROOTS) or text in ("save", "results") else None
+
+
 def _resolve_arg(value):
     try:
         return str(resolve_legacy(value))
     except LegacyAmbiguousError:
-        return value  # 内容分散的旧目录（如 --save_root、--results_root）保持原样，由使用处拼出完整路径后再解析
+        rel = _legacy_rel(value)
+        location = _new_location(rel)
+        # 旧根目录（如 --save_root）没有单一落位处，保持旧写法；其它分散目录取新文件的落点，并带上旧写法
+        return LegacyStr(location, rel) if location else value
 
 
 def resolve_legacy_args(args):
     """argparse 结果里的旧式路径就地解析，使历史文档里的命令无需改写。"""
     for key, value in vars(args).items():
-        if isinstance(value, str) and value.startswith(LEGACY_ROOTS):
+        if isinstance(value, str) and _legacy_rel(value):
             setattr(args, key, _resolve_arg(value))
-        elif isinstance(value, list) and any(isinstance(v, str) and v.startswith(LEGACY_ROOTS) for v in value):
-            setattr(args, key, [_resolve_arg(v) if isinstance(v, str) and v.startswith(LEGACY_ROOTS) else v for v in value])
+        elif isinstance(value, list) and any(isinstance(v, str) and _legacy_rel(v) for v in value):
+            setattr(args, key, [_resolve_arg(v) if isinstance(v, str) and _legacy_rel(v) else v for v in value])
     return args
 
 
@@ -266,7 +287,7 @@ class LegacyPath(os.PathLike):
     """旧脚本用 `ROOT / "a" / "b"` 拼路径；累积到使用时再解析，属性与方法转交给解析后的 Path。"""
 
     def __init__(self, text):
-        self.legacy_text = str(text)
+        self.legacy_text = getattr(text, "legacy_text", None) or str(text)
 
     def __truediv__(self, other):
         return LegacyPath(self.legacy_text + "/" + str(other))
@@ -287,7 +308,7 @@ class LegacyPath(os.PathLike):
         try:
             return resolve_legacy(self.legacy_text).exists()
         except LegacyAmbiguousError:
-            return True  # 分散目录：旧内容仍在（分布在多个新位置）
+            return bool(legacy_listdir(self.legacy_text))  # 分散目录：其下有已迁或新写入的条目才算存在
 
     def mkdir(self, parents=False, exist_ok=False):
         """分散目录在其新文件落点建目录；其下迁走的旧文件父目录本就存在。"""
