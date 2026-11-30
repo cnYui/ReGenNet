@@ -36,7 +36,7 @@ from utils.ntu_smplx_2p_xyz import (
     root_positions,
     velocity_with_last_obs,
 )
-from utils.paths import resolve_legacy_args
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 DATASET = "ntu120_2p"
@@ -303,6 +303,7 @@ def run(args):
     fixseed(args.seed)
     device = _device(args.device)
     args.device = str(device)
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     train_dataset = _dataset(args, "train")
     train_loader = _loader(args, train_dataset, shuffle=True)

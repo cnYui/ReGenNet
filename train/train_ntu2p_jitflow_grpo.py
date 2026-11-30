@@ -40,7 +40,7 @@ from utils.ntu2p_contact_graph import hand_body_distances
 from utils.ntu2p_interaction_timing import anticipation_excess
 from utils.ntu2p_kinematic_projection import FOOT_JOINTS, observed_ground
 from utils.ntu2p_naturalness import NTU2P_FPS
-from utils.paths import resolve_legacy_args
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 REWARD_SETS = OrderedDict([("A", OrderedDict(acc=1.0)), ("F", OrderedDict(acc=1.0, rel=0.5, ant=0.5, phys=0.25))])
@@ -163,6 +163,7 @@ def run(args):
     optimizer = torch.optim.AdamW(policy.parameters(), lr=args.lr, weight_decay=0.0)
     ema = _ema_model(policy) if args.ema_decay > 0 else None
     weights = REWARD_SETS[args.reward]
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     args.base_args = base_args
     args.reward_weights = weights

@@ -9,6 +9,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 from collections import Counter, OrderedDict
 from datetime import datetime
 
@@ -86,6 +87,10 @@ def _hits(needles, docs, limit=6):
     return sorted((name for name, text in docs.items() if any(n in text for n in needles)), reverse=True)[:limit]
 
 
+# 只有 model*.pt 是可加载的权重；train/ 下的 val_arrays_*.pt 等是评价数组，opt*.pt 是优化器状态
+WEIGHT_FILE = re.compile(r"model\d+\.pt")
+
+
 def write_readmes(rows):
     stamp = datetime.now().strftime("%Y-%m-%d")
     docs = _docs()
@@ -102,7 +107,7 @@ def write_readmes(rows):
         run_rows = [r for r in items if r["kind"] == "run"]
         head = run_rows[0] if run_rows else items[0]
         train = os.path.join(RUNS_DIR, name, "train")
-        weights = sorted(os.path.relpath(os.path.join(r, f), train) for r, _, fs in os.walk(train) for f in fs if f.endswith(".pt"))
+        weights = sorted(os.path.relpath(os.path.join(r, f), train) for r, _, fs in os.walk(train) for f in fs if WEIGHT_FILE.fullmatch(f))
         evals = [r for r in items if r["kind"] == "eval"]
         olds = [r["old_path"].rstrip("/") for r in items]
         lines = ["# " + name, "", GENERATED.format(stamp), "", "| 项 | 值 |", "|---|---|",

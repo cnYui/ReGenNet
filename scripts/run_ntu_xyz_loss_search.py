@@ -434,15 +434,16 @@ def _leaderboard_entry(candidate, seed, save_dir, metrics_path, score_path, best
 def run_search(args):
     candidates = _load_candidates(args)
     seeds = _parse_ints(args.seeds)
-    os.makedirs(args.result_root, exist_ok=True)
-    if not str(args.save_root).startswith(LEGACY_ROOTS):  # 旧根目录已迁走，不能重建；各 run 目录由训练脚本创建
+    # 旧根目录下的 run 与各 run 的评价迁到了不同位置：不重建旧目录，逐个文件解析；各 run 目录由训练脚本创建
+    os.makedirs(os.path.dirname(legacy_join(args.result_root, "run_args.json")), exist_ok=True)
+    if not str(args.save_root).startswith(LEGACY_ROOTS):
         os.makedirs(args.save_root, exist_ok=True)
-    _write_json(os.path.join(args.result_root, "run_args.json"), vars(args))
+    _write_json(legacy_join(args.result_root, "run_args.json"), vars(args))
     for candidate in candidates:
-        _append_jsonl(os.path.join(args.result_root, "candidates.jsonl"), candidate)
+        _append_jsonl(legacy_join(args.result_root, "candidates.jsonl"), candidate)
 
     baseline_metrics = args.baseline_metrics
-    leaderboard_path = os.path.join(args.result_root, "leaderboard.json")
+    leaderboard_path = legacy_join(args.result_root, "leaderboard.json")
     if os.path.exists(leaderboard_path) and not args.reset_leaderboard:
         leaderboard = _read_json(leaderboard_path)
     else:
@@ -451,7 +452,7 @@ def run_search(args):
         for seed in seeds:
             run_id = "{}_s{}".format(candidate["config_id"], seed)
             save_dir = legacy_join(args.save_root, run_id)
-            result_dir = os.path.join(args.result_root, candidate["stage"], run_id)
+            result_dir = legacy_join(args.result_root, candidate["stage"], run_id)
             os.makedirs(result_dir, exist_ok=True)
             _write_json(os.path.join(result_dir, "candidate_config.json"), candidate)
 
@@ -479,7 +480,7 @@ def run_search(args):
             entry = _leaderboard_entry(candidate, seed, save_dir, metrics_path, score_path, best)
             leaderboard.append(entry)
             _write_json(leaderboard_path, leaderboard)
-            _append_jsonl(os.path.join(args.result_root, "leaderboard.jsonl"), entry)
+            _append_jsonl(legacy_join(args.result_root, "leaderboard.jsonl"), entry)
     if leaderboard:
         sorted_board = sorted(
             leaderboard,
@@ -488,7 +489,7 @@ def run_search(args):
                 float("inf") if item["selection_score"] is None else float(item["selection_score"]),
             ),
         )
-        _write_json(os.path.join(args.result_root, "leaderboard_sorted.json"), sorted_board)
+        _write_json(legacy_join(args.result_root, "leaderboard_sorted.json"), sorted_board)
         print(json.dumps(sorted_board[: min(5, len(sorted_board))], indent=2, sort_keys=False, ensure_ascii=False))
 
 

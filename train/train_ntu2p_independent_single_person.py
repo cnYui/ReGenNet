@@ -19,7 +19,7 @@ from model.forecasting_ntu_xyz import NTULabelXYZTransformer, count_parameters
 from model.rotation2xyz import Rotation2xyz_x
 from utils.fixseed import fixseed
 from utils.ntu_2p_rot6d import ntu_2p_rot6d_to_xyz
-from utils.paths import resolve_legacy_args
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 def _write_json(path, value):
@@ -175,6 +175,7 @@ def run(args):
     if args.obs_len + args.pred_len != args.window_len:
         raise ValueError("obs_len + pred_len 必须等于 window_len")
     fixseed(args.seed)
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     device = _device(args.device)
     args.device = str(device)

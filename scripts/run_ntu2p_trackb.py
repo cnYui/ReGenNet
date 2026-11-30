@@ -114,7 +114,6 @@ class Paths(object):
         self.opts = opts
         self.protocol = PROTOCOLS[opts.protocol]
         self._dir = os.path.join(opts.results_root, opts.protocol)
-        self.dir = legacy_join(self._dir)
         self.folds = legacy_join(self._dir, "folds")
 
     def at(self, *parts):

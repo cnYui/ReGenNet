@@ -31,7 +31,7 @@ from train.train_ntu2p_v2 import (
 )
 from utils.fixseed import fixseed
 from utils.ntu_smplx_2p_xyz import XYZ_COORD_DIM
-from utils.paths import resolve_legacy_args
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 PIPELINE = "ntu2p_xyz_seq_cache"
@@ -158,6 +158,7 @@ def run(args):
     args.device = str(device)
     args.pipeline = PIPELINE
     args.arch = ARCH
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", manifest_path=args.manifest_path, device=device)
     sampler = NTU2PXYZTrainSampler(cache, args.batch_size, seed=args.seed, obs_len=args.obs_len, pred_len=args.pred_len)

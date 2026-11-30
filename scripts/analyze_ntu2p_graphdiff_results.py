@@ -20,11 +20,12 @@ import torch
 from utils.ntu2p_canonical import estimate_up, horizontal
 from utils.ntu2p_contact_graph import hand_body_distances
 from utils.ntu2p_naturalness import NTU2P_FPS, smooth_time
-from utils.paths import resolve_legacy_args
+from utils.paths import legacy_glob, resolve_legacy_args, same_path
 
 
 def load_candidates(directory, seed):
-    paths = sorted(Path(directory).glob("*_s{}_val_arrays.pt".format(seed)))
+    # 旧结果目录里的候选数组迁到了各 run 的 eval/：按文件名模式在映射表与新位置里一起找
+    paths = [Path(p) for p in legacy_glob(directory, "*_s{}_val_arrays.pt".format(seed))]
     if not paths:
         raise ValueError("没有完整的 val 候选数组")
     first = torch.load(str(paths[0]), map_location="cpu")
@@ -36,7 +37,7 @@ def load_candidates(directory, seed):
         for key in ("obs_xyz", "target_xyz", "actions"):
             if not torch.equal(data[key], first[key]):
                 raise ValueError("候选 {} 数据或顺序不一致".format(path))
-        if data["meta"] != first["meta"] or data["source"]["manifest_path"] != first["source"]["manifest_path"]:
+        if data["meta"] != first["meta"] or not same_path(data["source"]["manifest_path"], first["source"]["manifest_path"]):
             raise ValueError("候选 manifest/meta 不一致")
         if not torch.allclose(data["methods"]["prior"], methods["FD2"], atol=1e-5, rtol=0):
             raise ValueError("候选的原 FD2 reference 不一致")

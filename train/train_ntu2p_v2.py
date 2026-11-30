@@ -41,7 +41,7 @@ from utils.fixseed import fixseed
 from utils.ntu2p_canonical import NTU2PSceneAugment, estimate_up
 from utils.ntu2p_gait_losses import DEFAULT_LEG_GAIT_LOWPASS_K, gait_loss_terms, gait_loss_weights
 from utils.ntu_smplx_2p_xyz import copy_last_xyz
-from utils.paths import resolve_legacy_args
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 
 PIPELINE = "ntu2p_xyz_seq_cache"
@@ -338,6 +338,7 @@ def run(args):
     device = _device(args)
     args.device = str(device)
     args.pipeline = PIPELINE
+    refuse_existing_run(args.save_dir)
     os.makedirs(args.save_dir, exist_ok=True)
     train_cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", manifest_path=args.manifest_path, device=device)
     sampler = NTU2PXYZTrainSampler(train_cache, args.batch_size, seed=args.seed, obs_len=args.obs_len, pred_len=args.pred_len)
