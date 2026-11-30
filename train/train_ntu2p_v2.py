@@ -41,6 +41,7 @@ from utils.fixseed import fixseed
 from utils.ntu2p_canonical import NTU2PSceneAugment, estimate_up
 from utils.ntu2p_gait_losses import DEFAULT_LEG_GAIT_LOWPASS_K, gait_loss_terms, gait_loss_weights
 from utils.ntu_smplx_2p_xyz import copy_last_xyz
+from utils.paths import resolve_legacy_args
 
 
 PIPELINE = "ntu2p_xyz_seq_cache"
@@ -487,4 +488,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

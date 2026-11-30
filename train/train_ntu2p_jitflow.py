@@ -31,6 +31,7 @@ from train.train_ntu2p_v2 import (
 )
 from utils.fixseed import fixseed
 from utils.ntu_smplx_2p_xyz import XYZ_COORD_DIM
+from utils.paths import resolve_legacy_args
 
 
 PIPELINE = "ntu2p_xyz_seq_cache"
@@ -249,4 +250,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

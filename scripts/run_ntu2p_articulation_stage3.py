@@ -12,7 +12,7 @@ from scripts.run_ntu2p_articulation_stage1 import COMMON_TRAIN_ARGS, SAVE_ROOT, 
 from scripts.run_ntu2p_articulation_stage2 import COMBO, _row
 
 import sys
-from utils.paths import resolve_legacy, resolve_legacy_args
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
 SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage3"))
 CONFIGS = {
@@ -23,7 +23,7 @@ CONFIGS = {
 
 
 def _save_dir(config, seed, steps, prefix="s3"):
-    return os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_{}_s{}_{}".format(prefix, config, seed, steps))
+    return legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_{}_s{}_{}".format(prefix, config, seed, steps))
 
 
 def _train(config, seed, steps, dry_run, prefix="s3", extra_args=()):

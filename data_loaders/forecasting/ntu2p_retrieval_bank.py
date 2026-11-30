@@ -209,7 +209,7 @@ class NTU2PRetrievalBank(object):
 
     @classmethod
     def load(cls, path, train_cache, device="cpu", checksum_tol=1e-4):
-        payload = torch.load(str(path), map_location="cpu")
+        payload = torch.load(str(resolve_legacy(path)), map_location="cpu")
         config = payload["config"]
         if int(config.get("format_version", -1)) != BANK_FORMAT_VERSION:
             raise ValueError("检索库 format_version={} 不受支持".format(config.get("format_version")))

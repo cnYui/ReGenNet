@@ -15,7 +15,7 @@ from collections import OrderedDict
 from scripts.run_ntu2p_articulation_stage1 import MANIFEST, SAVE_ROOT, _evaluate, _log, _run, _write_summary
 from scripts.run_ntu2p_articulation_stage2 import _row
 from scripts.run_ntu2p_articulation_stage3 import _train
-from utils.paths import resolve_legacy, resolve_legacy_args
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
 SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_final_10k"))
 CONFIG = "s2_5_dct1_root01"
@@ -24,8 +24,8 @@ PREFIX = "final"
 # 只作 test 对照、不参与任何选择：摆动恢复前的 control 与 Stage 3 单 seed 长训终点。
 REFERENCES = OrderedDict(
     [
-        ("control_inter001_s0_5000", os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000", "model000005000.pt")),
-        ("s3_s2_5_s0_20000", os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_s3_s2_5_dct1_root01_s0_20000", "model000020000.pt")),
+        ("control_inter001_s0_5000", legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000", "model000005000.pt")),
+        ("s3_s2_5_s0_20000", legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_s3_s2_5_dct1_root01_s0_20000", "model000020000.pt")),
     ]
 )
 

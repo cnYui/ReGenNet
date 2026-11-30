@@ -12,6 +12,8 @@ import os
 from collections import Counter, OrderedDict
 from datetime import datetime
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
 from utils.paths import EXPERIMENTS_DIR, MAPPING_CSV, RUNS_DIR
 
 GENERATED = "由 scripts/reorganize_workspace.py 于 {} 迁移时生成，可手动补充。"

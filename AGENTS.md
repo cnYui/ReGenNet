@@ -18,7 +18,7 @@
   - 日期是训练开始日期。`实验-配置` 由小写实验族加配置代号组成，内部只用 `-`。
   - 划分或数据集，如 `original`、`subjval`、`interhuman`、`ntu120-o20p40`。种子写 `s0`、`s1`……
   - 步数和超参数不进名字，记在 `train/args.json`。同一配置、划分、种子再训不同版本时加区分后缀（如 `-5k`），不得覆盖已有 run。
-  - 用 `utils.paths.run_dir(配置, 划分, 种子)` 建目录，训练脚本的 `--save_dir` 指向 `runs/<run>/train`。
+  - 用 `utils.paths.run_dir(配置, 划分, 种子)` 建目录，训练脚本的 `--save_dir` 指向 `runs/<run>/train`。同名 run 已存在时它会报错；续训或给已有 run 补评价传 `exist_ok=True`，训练新版本则加区分后缀。
 - **run 文件夹里只放这次训练的东西**：
   - `README.md`（必须）：目的、完整训练命令、依赖的 run、预登记与结果文档路径、结论。
   - `train/`：训练脚本 `--save_dir` 的原样内容，不改内部布局。
@@ -28,7 +28,7 @@
 - **跨 run 的内容**放 `experiments/<YYYYMMDD>_<名称>/`：汇总、对比、诊断、页面。它的 `README.md` 列出用到的 run 和对应文档。
 - **数据**在 `data/`（`caches/`、`manifests/`、`folds/`、`banks/`），只读；新数据放对应子目录并在 `utils/paths.py` 里加常量。
 - **索引**：新增 run 或实验后，在 `runs/INDEX.md` 或 `experiments/INDEX.md` 追加一行。
-- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧路径由 `utils/paths.py` 的 `resolve_legacy` 按逐文件映射表解析：入口脚本自动解析命令行参数，旧脚本的 `LegacyPath` 根路径也会自动解析。映射表 `docs/ai/context/20261130-102000-workspace-reorganization-mapping-regennet.csv` 被代码依赖，须长期保留。不要恢复旧目录。
+- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧路径由 `utils/paths.py` 的 `resolve_legacy` 按逐文件映射表解析：入口脚本自动解析命令行参数，checkpoint、manifest、缓存与残差库的加载函数也会解析其中记录的旧路径；比较新旧两种写法的路径用 `same_path`。`save/forecasting/<数据集>` 这类旧根目录下的每个 run 迁到了不同位置，不能整体解析，要先拼出完整旧路径再解析（`legacy_join`、`LegacyPath(根) / 名称`）。映射表 `docs/ai/context/20261130-102000-workspace-reorganization-mapping-regennet.csv` 被代码依赖，须长期保留。不要恢复旧目录。
 - **冒烟测试和调试输出**不建 run，放会话临时目录。
 - **入库**：只跟踪 `runs/*/README.md`、`experiments/*/README.md` 与两个 `INDEX.md`；`data/` 与其余产物不入库。
 - **删除、移动或改名 `runs/`、`experiments/` 下已有内容，须先得到用户确认。**

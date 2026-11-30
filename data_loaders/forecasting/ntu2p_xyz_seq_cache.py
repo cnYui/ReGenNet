@@ -85,7 +85,7 @@ class NTU2PXYZSeqCache(object):
 
     @classmethod
     def load(cls, cache_dir, split, manifest_path=None, device="cpu"):
-        payload = torch.load(cache_file_path(cache_dir, split), map_location="cpu")
+        payload = torch.load(cache_file_path(str(resolve_legacy(cache_dir)), split), map_location="cpu")
         if str(payload["config"]["split"]) != split:
             raise ValueError("缓存文件 split={} 与请求 {} 不一致".format(payload["config"]["split"], split))
         if manifest_path is not None:

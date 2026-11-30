@@ -16,6 +16,7 @@ from utils.ntu2p_canonical import to_canonical
 from utils.ntu2p_gait_losses import LEG_JOINTS
 from utils.ntu2p_naturalness import SMPLX_PARENTS, NTU2P_FPS
 from utils.ntu2p_residual_codec import ResidualCodec, codec_frames, obs_features, to_person
+from utils.paths import resolve_legacy
 
 
 MODEL_TYPE = "ntu2p_contact_graph_diffusion"
@@ -211,6 +212,7 @@ class NTU2PContactGraphDiffusion(nn.Module):
 
 
 def load_ntu2p_graphdiff_checkpoint(path, device):
+    path = str(resolve_legacy(path))
     state = torch.load(path, map_location="cpu")
     if state.get("model_type") != MODEL_TYPE:
         raise ValueError("checkpoint 不是接触图扩散模型")

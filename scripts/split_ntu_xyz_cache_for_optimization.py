@@ -6,6 +6,8 @@ from collections import OrderedDict
 from datetime import datetime
 
 import torch
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
 from utils.paths import resolve_legacy_args
 
 

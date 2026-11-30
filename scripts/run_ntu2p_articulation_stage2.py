@@ -9,7 +9,7 @@ import os
 from collections import OrderedDict
 
 from scripts.run_ntu2p_articulation_stage1 import CONTROL, SAVE_ROOT, _evaluate, _log, _train, _write_summary
-from utils.paths import resolve_legacy, resolve_legacy_args
+from utils.paths import legacy_join, resolve_legacy, resolve_legacy_args
 
 SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage2"))
 # Stage 1 结论：局部姿态速度损失给出最佳 L2、饱和 ramp 是唯一弱有效的结构因子；两者作为 Stage 2 公共底座。
@@ -70,7 +70,7 @@ def main():
         # 对照组与 Stage 1 各 run 的最终 checkpoint 用新指标重评，输出带 _dct 后缀，不覆写旧评估文件。
         references = [(CONTROL["run"], CONTROL["save_dir"])]
         for name in ("s1_3_ramp_sat5", "s1_6_localvel", "s1_7_energy"):
-            references.append((name, os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_5000".format(name))))
+            references.append((name, legacy_join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_5000".format(name))))
         for run, save_dir in references:
             _log("re-evaluate {} with DCT metrics".format(run))
             for step, result in _evaluate(save_dir, args.dry_run, suffix="_dct"):

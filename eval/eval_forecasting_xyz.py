@@ -12,7 +12,7 @@ from model.forecasting_somoformer import ensure_xyz_prediction_shape
 from model.forecasting_xyz import create_xyz_forecasting_model_from_config
 from model.rotation2xyz import Rotation2xyz
 from utils.forecasting_xyz import XYZ_METRIC_KEYS, active_to_xyz, compute_xyz_metrics
-from utils.paths import resolve_legacy_args
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 
 EXPECTED_LENGTHS = {
@@ -318,7 +318,7 @@ def main():
     if args.obs_len + args.pred_len != args.window_len:
         raise ValueError("obs_len + pred_len 必须等于 window_len")
     if args.save_dir is None:
-        args.save_dir = "save/forecasting/interhuman/p7_xyz_{}".format(args.mode)
+        args.save_dir = str(resolve_legacy("save/forecasting/interhuman/p7_xyz_{}".format(args.mode)))
 
     if args.mode == "xyz_smoke":
         run_xyz_smoke(args)

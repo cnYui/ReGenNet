@@ -16,11 +16,11 @@ import tempfile
 from unittest import mock
 
 import torch
-from utils.paths import resolve_legacy, resolve_legacy_args
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 DEFAULT_MANIFEST = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"))
 DEFAULT_CACHE = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"))

@@ -8,6 +8,7 @@ import hashlib
 import h5py
 import torch
 from torch.utils.data import Dataset, get_worker_info
+from utils.paths import resolve_legacy
 
 from data_loaders.forecasting.ntu_label import (
     NUM_ACTIONS,
@@ -50,7 +51,7 @@ def _write_json(path, value):
 
 
 def load_ntu_2p_diffusion_manifest(path, validate_hash=True):
-    path = Path(path)
+    path = resolve_legacy(path)
     if not path.exists():
         raise FileNotFoundError(str(path))
     with path.open("r") as f:

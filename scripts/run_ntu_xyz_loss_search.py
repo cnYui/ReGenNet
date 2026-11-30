@@ -5,7 +5,8 @@ import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime
-from utils.paths import resolve_legacy_args
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import LEGACY_ROOTS, legacy_join, resolve_legacy_args
 
 
 LOSS_KEYS = (
@@ -434,7 +435,8 @@ def run_search(args):
     candidates = _load_candidates(args)
     seeds = _parse_ints(args.seeds)
     os.makedirs(args.result_root, exist_ok=True)
-    os.makedirs(args.save_root, exist_ok=True)
+    if not str(args.save_root).startswith(LEGACY_ROOTS):  # 旧根目录已迁走，不能重建；各 run 目录由训练脚本创建
+        os.makedirs(args.save_root, exist_ok=True)
     _write_json(os.path.join(args.result_root, "run_args.json"), vars(args))
     for candidate in candidates:
         _append_jsonl(os.path.join(args.result_root, "candidates.jsonl"), candidate)
@@ -448,7 +450,7 @@ def run_search(args):
     for candidate in candidates:
         for seed in seeds:
             run_id = "{}_s{}".format(candidate["config_id"], seed)
-            save_dir = os.path.join(args.save_root, run_id)
+            save_dir = legacy_join(args.save_root, run_id)
             result_dir = os.path.join(args.result_root, candidate["stage"], run_id)
             os.makedirs(result_dir, exist_ok=True)
             _write_json(os.path.join(result_dir, "candidate_config.json"), candidate)

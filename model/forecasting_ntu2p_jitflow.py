@@ -44,6 +44,7 @@ from utils.ntu2p_gait_losses import LEG_JOINTS
 from utils.ntu2p_kinematic_projection import SkeletonProjector
 from utils.ntu2p_naturalness import NTU2P_FPS
 from utils.ntu_smplx_2p_xyz import NTU_SMPLX_BODY_JOINTS, XYZ_COORD_DIM, check_ntu_xyz, dct_matrix
+from utils.paths import resolve_legacy
 
 
 MODEL_TYPE = "ntu2p_jit_flow"
@@ -759,6 +760,7 @@ def create_ntu2p_jitflow_from_config(config):
 
 
 def load_ntu2p_jitflow_checkpoint(path, device):
+    path = str(resolve_legacy(path))
     state = torch.load(path, map_location=device)
     if state.get("model_type") != MODEL_TYPE:
         raise ValueError("checkpoint model_type 必须是 {}，当前为 {}".format(MODEL_TYPE, state.get("model_type")))

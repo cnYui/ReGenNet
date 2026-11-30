@@ -27,6 +27,7 @@ from model.forecasting_ntu2p_residual_xyz import (
 from model.forecasting_ntu_xyz import create_ntu_label_xyz_model_from_config
 from utils.ntu2p_canonical import apply_linear, canonical_frame, to_canonical
 from utils.ntu_smplx_2p_xyz import check_ntu_xyz
+from utils.paths import resolve_legacy
 
 
 CANON_MODEL_TYPE = "ntu2p_canon_refiner_xyz"
@@ -339,6 +340,7 @@ def load_ntu2p_canon_refiner_checkpoint(path, device):
 
 def load_ntu2p_model_checkpoint(path, device):
     """按 checkpoint 的 model_type 分派：旧 refiner、规范系 refiner、接触图纠正器、JiT 流、InterMixer（A6）。"""
+    path = str(resolve_legacy(path))
     model_type = torch.load(path, map_location="cpu").get("model_type")
     if model_type == REFINER_MODEL_TYPE:
         return load_ntu2p_residual_refiner_checkpoint(path, device)
