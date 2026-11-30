@@ -805,7 +805,7 @@ def main():
         # 迁移后新训的 run 落在 runs/ 下、不在映射表里，按旧名列不出来：由上次汇总表补上它们的配置
         previous = legacy_join(opts.summary_dir, filename + ".json")
         if os.path.exists(previous):
-            known.update(row["config"] for row in _load(previous)["rows"])
+            known.update(row["config"] for row in _load(previous)["rows"] if row["config"] != POSTHOC_LABEL)
         ordered = list(OrderedDict.fromkeys([CONTROL] + configs + sorted(known)))
         write_summary(collect(ordered, opts.seeds, steps, opts.save_root), steps, opts.seeds, opts.summary_dir, filename)
     if failures:
